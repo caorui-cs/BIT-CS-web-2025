@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>忘川</title>
+    <link rel="stylesheet" href="../page.css" />
+    <style>
+      .background-slider {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -3;
+        opacity: 1;
+      }
+
+      .background-image {
+        background-image: url("../../images/忘川岸边.jpg"); /* 第一张背景图片的路径 */
+        position: absolute; /* 使用绝对定位，相对于父容器 */
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-size: cover; /* 保持图片完整显示，可能会有留白 */
+        background-repeat: no-repeat;
+        background-position: center; /* 图片居中对齐 */
+        background-color: black; /* 设置未被填充区域的背景颜色为黑色 */
+      }
+      #selection_box {
+        display: none;
+      }</style>
+
+    
+  </head>
+  <body>
+    <div class="background-slider">
+      <div class="background-image" id="1"></div>
+      <div class="background-image" id="2"></div>
+    </div>
+
+    <div id="move" onclick="{ next_move();}"></div>
+    <div id="dialog" onclick="{next_move();}"></div>
+    <div id="text-box" onclick="{next_move();}">
+      <p id="name"></p>
+      <p id="texts"></p>
+    </div>
+    <div class="right"><img id="right" src="../bigpos/none.png" /></div>
+    <div id="selection_box">
+      <p>
+        <input
+          type="button"
+          value="梅子……"
+          class="selection"
+          id="option1"
+          onclick="{goto('x10.4.1.html'); }"
+        />
+      </p>
+      <p>
+        <input
+          type="button"
+          value="我们不会分开了。"
+          class="selection"
+          id="option2"
+          onclick="{goto('x10.4.2.html'); }"
+        />
+      </p>
+    </div>
+
+    <div id="menu">
+      
+      <button class="op" id="op_return" onClick="Return()">
+        <strong>首页</strong></button
+      >
+      <button
+        class="op"
+        id="op_load"
+        onClick="redirectToNewPage('../../archive/load.html')"
+      >
+        <strong>读档</strong></button
+      >
+      <button
+        class="op"
+        id="op_save"
+        onClick="redirectToNewPage('../../archive/load.html')"
+      >
+        <strong>存档</strong></button
+      >
+      <button class="op" id="op_auto" onClick="startAutoClick();">
+        <strong>自动</strong></button
+      >
+
+    </div>
+    
+    <!--
+    <div class="menuwindow" id="skip">
+      <h1 class="menutitle" id="config_h1">是否跳过这一章节</h1>
+
+      <div class="menuitemleft">
+        <button type="submit" class="btn" id="btn1" onClick="skip();">
+          是
+        </button>
+      </div>
+
+      <div class="menuitemright">
+        <button
+          type="submit"
+          class="btn"
+          id="btn2"
+          onClick="document.getElementById('skip').classList.toggle('active');"
+        >
+          否
+        </button>
+      </div>
+    </div>-->
+
+    <!--<script>
+      window.localStorage.WCHgamename = op.gamename;
+      window.localStorage.WCHbackgroundIMG = op.background[click];
+      window.onload = function () {
+  click = window.localStorage.nowclick || 0; // 默认值设为 0
+};
+    </script>-->
+    <script>
+  window.localStorage.WCHgamename = op.gamename;
+  // 强制覆盖为当前页面初始背景，无论本地存储是否有值
+  window.localStorage.WCHbackgroundIMG = op.background[0]; 
+  window.onload = function () {
+  // 确保初始背景设置一致
+  document.getElementById("1").style.backgroundImage = `url('${op.background[0]}')`;
+  document.getElementById("2").style.backgroundImage = `url('${op.background[0]}')`;
+  document.getElementById("2").style.opacity = 0; // 确保第二背景层初始透明
+  
+  click = window.localStorage.nowclick || 0;
+  window.localStorage.WCHbackgroundIMG = op.background[0];
+};
+</script>
+<script src="../jquery-3.6.0.min.js"></script>
+<script src="../page-transitions.js"></script>
+
+    <script src="x10.4.js"></script>
+    <script src="../control.js"></script>
+    
+    <script src="../../patch.js"></script>
+
+    <!-- 检验成就4是否达成的脚本 -->
+  <script>
+    // 保存原来的点击处理函数
+    const oldNextMove = window.next_move;
+    // 重写当前页面的点击处理
+    window.next_move = function () {
+      // 先判断当前click是否为目标索引（执行原逻辑前）
+      const targetIndex = 10;
+      if (click === targetIndex) {
+        const currentUser = localStorage.getItem("currentLoginUser");
+        // 先从localStorage中读取所有用户数据
+        const USER_STORAGE_KEY = "gameUserAccounts";
+        let userAccounts = JSON.parse(localStorage.getItem(USER_STORAGE_KEY)) || {};
+        // 获取当前用户的完整数据（包含achi1-achi8）
+        const currentUserData = userAccounts[currentUser];
+        
+        if (currentUserData.achi4 == 0) {
+          currentUserData.achi4 = 1;
+          // 保存修改（必须执行，否则刷新后会丢失）
+          localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userAccounts));
+          alert("达成成就4");
+        }
+        
+      }
+      // 再执行原来的逻辑（包含click递增等操作）
+      oldNextMove.apply(this, arguments);
+    };
+  </script>
+      <!-- 音乐控制逻辑 -->
+    <script src="../../Music/musicControl.js"></script>
+    <script src="../../Music/randomPlay.js"></script>
+  </body>
+</html>

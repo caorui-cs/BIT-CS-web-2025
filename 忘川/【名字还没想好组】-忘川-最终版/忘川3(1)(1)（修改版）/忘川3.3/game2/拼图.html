@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拼图游戏</title>
+    <style>
+        /* 添加全局样式防止滚动 */
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            /* 关键：禁止页面滚动 */
+            height: 100vh;
+            /* 确保页面高度等于视口高度 */
+            font-family: Arial, sans-serif;
+        }
+
+        #background-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            /* 确保在最底层 */
+            object-fit: cover;
+            /* 保持比例并覆盖全屏 */
+            filter: brightness(0.7);
+            /* 可选：降低亮度让拼图更清晰 */
+        }
+
+        #main {
+            position: relative;
+            width: 100vw;
+            /* 宽度等于视口宽度 */
+            height: 100vh;
+            /* 高度等于视口高度 */
+            overflow: hidden;
+            /* 防止子元素超出容器 */
+        }
+
+        /* 完成提示样式 - 修改位置和样式 */
+        #completionMessage {
+            position: fixed;
+            top: 50%;
+            /* 居中显示 */
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36px;
+            font-weight: bold;
+            color: #4CAF50;
+            padding: 30px 50px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.3);
+            z-index: 2000;
+            /* 确保在最上层 */
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+            /* 增加显示优先级 */
+            display: block;
+        }
+
+        #completionMessage.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* 按钮样式 */
+        #resetBtn,
+        #toggleDebugBtn,
+        #copyPositionsBtn {
+            position: fixed;
+            padding: 8px 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            z-index: 100;
+            transition: background-color 0.3s;
+        }
+
+        #resetBtn {
+            top: 10px;
+            right: 10px;
+        }
+
+        #toggleDebugBtn {
+            top: 10px;
+            left: 10px;
+        }
+
+        #copyPositionsBtn {
+            top: 50px;
+            left: 10px;
+            display: none;
+            /* 默认隐藏 */
+        }
+
+        #resetBtn:hover,
+        #toggleDebugBtn:hover,
+        #copyPositionsBtn:hover {
+            background-color: #45a049;
+        }
+
+        #toggleDebugBtn.debug-active {
+            background-color: #f44336;
+        }
+
+        #debugInfo {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 5px 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            border-radius: 4px;
+            z-index: 100;
+            font-size: 14px;
+        }
+
+        /* 拼图样式 */
+        .puzzle-piece {
+            cursor: grab;
+            transition: all 0.2s ease;
+            z-index: 10;
+            position: absolute;
+            touch-action: none;
+            /* 防止浏览器默认触摸行为（如缩放、滚动） */
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none;
+            /* 完全禁用浏览器触摸行为 */
+            -webkit-user-drag: none;
+            /* 禁用iOS的默认拖拽 */
+            user-select: none;
+            /* 禁止文本选择干扰拖拽 */
+        }
+
+        .puzzle-piece:active {
+            cursor: grabbing;
+            z-index: 20;
+        }
+
+        .puzzle-piece img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        /* 位置提示样式 */
+        .near-position {
+            box-shadow: 0 0 0 2px yellow, 0 0 15px 5px rgba(233, 243, 60, 0.642);
+        }
+
+        /* 临时高亮（1秒后消失） */
+        .temp-correct {
+            box-shadow: 0 0 0 2px #4CAF50, 0 0 20px 8px rgba(76, 175, 80, 0.8);
+        }
+
+        /* 锁定状态（无发光效果） */
+        .locked {
+            cursor: default;
+            /* box-shadow: none; */
+            /* z-index设为2，确保其位于背景图（0）和背景框（1）之前，拼图puzzle-piece(10)之后，尤其是保证后者，防止某块锁定的拼图挡住未拼好的拼图 */
+            z-index: 2;
+        }
+
+        /* 调试模式选中样式 */
+        .puzzle-piece.active {
+            box-shadow: 0 0 0 2px #2196F3, 0 0 15px 5px rgba(33, 150, 243, 0.5);
+        }
+
+        /* 拼图区域框 */
+        #background-frame {
+            position: fixed;
+            top: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 81vh;
+            aspect-ratio: 27 / 40;
+            border: 2px solid #000;
+            z-index: 1;
+            pointer-events: none;
+            background-color: rgba(240, 240, 240, 0.5);
+            /* 轻微背景色，方便识别区域 */
+        }
+
+        /* 添加媒体查询 - 针对平板以下宽度（通常认为992px是平板与手机的分界） */
+        @media (max-width: 768px) {
+            #background-frame {
+                height: 60vh;
+                /* 小屏幕设备高度 */
+                top: 5%;
+                /* 可以适当调整顶部距离，让布局更合理 */
+            }
+        }
+
+        /* 游戏说明框样式 */
+        #instructions-box {
+            position: fixed;
+            top: 10%;
+            left: 80%;
+            /* 位于左侧 */
+            width: 20%;
+            /* 宽度为背景框的一半左右 */
+            max-width: 250px;
+            height: 45vh;
+            /* 与背景框高度一致 */
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            padding: 15px 20px;
+            z-index: 3;
+            /* 确保在拼图下方但高于背景 */
+            box-sizing: border-box;
+            /* 包含内边距计算 */
+            overflow-y: auto;
+            /* 内容过多时可滚动 */
+        }
+
+        #instructions-box h3 {
+            color: #333;
+            margin-top: 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        #instructions-box ul {
+            padding-left: 20px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        #instructions-box li {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        /* 响应式调整 - 在小屏幕上自动隐藏说明框 */
+        @media (max-width: 1024px) {
+            #instructions-box {
+                display: none;
+            }
+        }
+
+        /* 调试位置标记 */
+        .position-marker {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background-color: #f44336;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            /* 以中心点定位 */
+            z-index: 50;
+            pointer-events: none;
+            box-shadow: 0 0 0 2px white;
+        }
+
+        /* 移动端触摸反馈 */
+        @media (max-width: 992px) {
+            .puzzle-piece {
+                touch-action: none;
+                /* 防止浏览器默认触摸行为干扰拖拽 */
+                -webkit-tap-highlight-color: transparent;
+                /* 移除点击高亮 */
+                transform: translateZ(0);
+                will-change: transform;
+                /* 告诉浏览器这个元素会频繁变换 */
+                backface-visibility: hidden;
+                touch-action: none;
+                /* 禁用浏览器默认触摸行为 */
+            }
+
+            .puzzle-piece.dragging {
+                /* 拖拽时禁用过渡动画，避免延迟 */
+                transition: none !important;
+                /* 轻微缩放提供即时反馈 */
+                transform: scale(1.02) !important;
+            }
+        }
+
+        /* 在现有#completionMessage样式后添加 */
+        @media (max-width: 768px) {
+            #completionMessage {
+                width: 80%;
+                /* 占屏幕宽度的80% */
+                padding: 20px 15px;
+                /* 减少内边距 */
+                font-size: 24px;
+                /* 缩小主文字 */
+            }
+
+            #completionMessage span {
+                font-size: 18px !important;
+                /* 缩小说明文字 */
+            }
+        }
+
+        /* 在拼图.css文件中找到并替换原移动端按钮样式 */
+        @media (max-width: 768px) {
+
+            /* 重新开始按钮 - 移至底部中央 */
+            #resetBtn {
+                top: auto;
+                /* 取消顶部定位 */
+                bottom: 20px;
+                /* 距离底部20px */
+                left: 50%;
+                /* 水平居中 */
+                right: auto;
+                /* 取消右侧定位 */
+                transform: translateX(-50%);
+                /* 精确居中 */
+                padding: 12px 24px;
+                /* 增大按钮尺寸方便触摸 */
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <img id="background-image" src="她的房间.jpg" alt="游戏背景">
+    <div id="completionMessage">恭喜你！拼图完成！<br><span style="font-size: 24px;">3秒后将自动跳转...</span></div>
+
+    <!-- 拼图背景框 -->
+    <div id="background-frame"></div>
+
+    <!-- 游戏说明框 -->
+    <div id="instructions-box">
+        <h3>游戏说明</h3>
+        <ul>
+            <li>拖动拼图碎片到正确位置</li>
+            <li>当碎片接近正确位置时边缘发出黄光提示</li>
+            <li>当碎片到达正确位置时边缘发出绿光提示，此时松开鼠标，拼图即可自动吸附并锁定</li>
+            <li>点击"重新开始"可重置游戏</li>
+        </ul>
+    </div>
+
+    <!-- 拼图容器（限制在视口内） -->
+    <div id="main">
+        <div id="p1" class="puzzle-piece" data-scale="1"><img src="碎纸图片/碎纸1.png" alt="拼图1"></div>
+        <div id="p2" class="puzzle-piece" data-scale="1.45"><img src="碎纸图片/碎纸2.png" alt="拼图2"></div>
+        <div id="p3" class="puzzle-piece" data-scale="1.07"><img src="碎纸图片/碎纸3.png" alt="拼图3"></div>
+        <div id="p4" class="puzzle-piece" data-scale="0.7"><img src="碎纸图片/碎纸4.png" alt="拼图4"></div>
+        <div id="p5" class="puzzle-piece" data-scale="0.85"><img src="碎纸图片/碎纸5.png" alt="拼图5"></div>
+        <div id="p6" class="puzzle-piece" data-scale="0.85"><img src="碎纸图片/碎纸6.png" alt="拼图6"></div>
+        <div id="p7" class="puzzle-piece" data-scale="0.7"><img src="碎纸图片/碎纸7.png" alt="拼图7"></div>
+        <div id="p8" class="puzzle-piece" data-scale="0.8"><img src="碎纸图片/碎纸8.png" alt="拼图8"></div>
+        <div id="p9" class="puzzle-piece" data-scale="0.8"><img src="碎纸图片/碎纸9.png" alt="拼图9"></div>
+        <div id="p10" class="puzzle-piece" data-scale="0.9"><img src="碎纸图片/碎纸10.png" alt="拼图10"></div>
+        <div id="p11" class="puzzle-piece" data-scale="0.85"><img src="碎纸图片/碎纸11.png" alt="拼图11"></div>
+    </div>
+
+    <!-- 控制按钮区域 -->
+    <div class="controls">
+        <button id="resetBtn">重新开始</button>
+        <button id="toggleDebugBtn" style="display: none;">开启调试模式</button>
+        <button id="copyPositionsBtn">复制当前位置参数</button>
+        <div id="debugInfo" style="display: none;">调试模式: 关闭</div>
+    </div>
+
+    <script>
+        // 存储每个拼图是否已放置在正确位置
+        const correctPieces = {};
+
+        // 位置阈值设置
+        const NEAR_THRESHOLD = 50;    // 接近正确位置的阈值（像素）
+        const CORRECT_THRESHOLD = 15; // 完全正确位置的阈值（像素）
+
+        // 每个拼图相对于背景框的正确位置百分比
+        const correctPositions = {
+            "p1": { "top": 15.1, "left": 22.6 },
+            "p2": { "top": 19.8, "left": 65.8 },
+            "p3": { "top": 39.7, "left": 24.1 },
+            "p4": { "top": 53.6, "left": 49 },
+            "p5": { "top": 34.9, "left": 80.1 },
+            "p6": { "top": 66.6, "left": 18.9 },
+            "p7": { "top": 71.9, "left": 46.6 },
+            "p8": { "top": 63.9, "left": 79.5 },
+            "p9": { "top": 90, "left": 17.7 },
+            "p10": { "top": 87.9, "left": 53.3 },
+            "p11": { "top": 85.8, "left": 80.2 }
+        };
+
+        // 调试模式状态
+        let debugMode = false;
+        let activePiece = null;
+        let isCompleted = false; // 标记当前游戏是否已完成
+
+        // 存储上一次的窗口尺寸
+        let lastWindowWidth = window.innerWidth;
+        let lastWindowHeight = window.innerHeight;
+
+        // 添加窗口大小变化检测
+        function checkWindowResize() {
+            const currentWidth = window.innerWidth;
+            const currentHeight = window.innerHeight;
+
+            // 检测到尺寸变化
+            if (currentWidth !== lastWindowWidth || currentHeight !== lastWindowHeight) {
+                lastWindowWidth = currentWidth;
+                lastWindowHeight = currentHeight;
+
+                // 处理拼图位置更新
+                handleWindowResize();
+            }
+        }
+
+        // 处理窗口大小变化
+        function handleWindowResize() {
+            updatePieceSizesAndPositions();
+
+            // 分离已锁定和未锁定的拼图
+            const lockedPieces = [];
+            const unlockedPieces = [];
+
+            document.querySelectorAll('.puzzle-piece').forEach(piece => {
+                if (correctPieces[piece.id]) {
+                    lockedPieces.push(piece);
+                } else {
+                    unlockedPieces.push(piece);
+                }
+            });
+
+            // 处理已锁定的拼图：移动到新的正确位置
+            lockedPieces.forEach(piece => {
+                const frame = document.getElementById('background-frame');
+                const frameRect = frame.getBoundingClientRect();
+                const parentRect = piece.offsetParent.getBoundingClientRect();
+
+                // 根据新计算的正确位置重新定位
+                const newTop = piece.correctTop - parentRect.top - (piece.offsetHeight / 2);
+                const newLeft = piece.correctLeft - parentRect.left - (piece.offsetWidth / 2);
+
+                piece.style.top = `${newTop}px`;
+                piece.style.left = `${newLeft}px`;
+                // 移除near-position类（黄色光效果）
+                piece.classList.remove('near-position');
+                checkPosition(piece); // 重新检查位置（确保锁定状态）
+            });
+
+            // 处理未锁定的拼图：重新打乱
+            if (unlockedPieces.length > 0 && !isCompleted) {
+                shuffleUnlockedPieces(unlockedPieces);
+            }
+        }
+
+        // 完整的初始化游戏函数
+        function initGame() {
+            // 存储初始窗口尺寸
+            lastWindowWidth = window.innerWidth;
+            lastWindowHeight = window.innerHeight;
+
+            const pieces = document.querySelectorAll('.puzzle-piece');
+
+            // 初始化拼图状态
+            pieces.forEach(piece => {
+                correctPieces[piece.id] = false;
+            });
+
+            // 点击空白处取消选中
+            document.addEventListener('click', () => {
+                if (debugMode) {
+                    setActivePiece(null);
+                }
+            });
+
+            // 初始化大小和位置
+            updatePieceSizesAndPositions();
+
+            // 打乱拼图（确保在可视范围内）
+            shufflePieces();
+
+            // 按钮事件
+            document.getElementById('resetBtn').addEventListener('click', resetGame);
+            document.getElementById('toggleDebugBtn').addEventListener('click', toggleDebugMode);
+            document.getElementById('copyPositionsBtn').addEventListener('click', copyPositions);
+
+            // 监听窗口大小变化
+            window.addEventListener('resize', () => {
+                handleWindowResize();
+            });
+
+            // 添加定期检查窗口大小的定时器
+            setInterval(checkWindowResize, 100); // 每100毫秒检查一次
+
+            // 调试模式 - 键盘控制
+            document.addEventListener('keydown', handleDebugKeys);
+
+            // 初始化拖拽事件（根据设备类型选择）
+            initDragEvents();
+        }
+
+        // 切换调试模式
+        function toggleDebugMode() {
+            debugMode = !debugMode;
+            const btn = document.getElementById('toggleDebugBtn');
+            const copyBtn = document.getElementById('copyPositionsBtn');
+            const debugInfo = document.getElementById('debugInfo');
+
+            if (debugMode) {
+                btn.textContent = "关闭调试模式";
+                btn.classList.add('debug-active');
+                copyBtn.style.display = 'block';
+                debugInfo.textContent = "调试模式: 开启 (点击拼图选中，方向键微调，Shift+方向键加速，Ctrl+C复制参数)";
+                drawPositionMarkers();
+            } else {
+                btn.textContent = "开启调试模式";
+                btn.classList.remove('debug-active');
+                copyBtn.style.display = 'none';
+                debugInfo.textContent = "调试模式: 关闭";
+                removePositionMarkers();
+                setActivePiece(null);
+            }
+        }
+
+        // 绘制位置标记
+        function drawPositionMarkers() {
+            removePositionMarkers(); // 先清除已有的
+
+            const frame = document.getElementById('background-frame');
+            const frameRect = frame.getBoundingClientRect();
+
+            Object.keys(correctPositions).forEach(id => {
+                const pos = correctPositions[id];
+                const marker = document.createElement('div');
+                marker.className = 'position-marker';
+                marker.dataset.pieceId = id;
+
+                // 计算标记位置（中心点）
+                const top = frameRect.top + (pos.top / 100) * frameRect.height;
+                const left = frameRect.left + (pos.left / 100) * frameRect.width;
+
+                marker.style.top = `${top}px`;
+                marker.style.left = `${left}px`;
+                marker.title = `${id}: 中心top=${pos.top}%, 中心left=${pos.left}%`;
+
+                document.body.appendChild(marker);
+            });
+        }
+
+        // 移除位置标记
+        function removePositionMarkers() {
+            document.querySelectorAll('.position-marker').forEach(marker => {
+                marker.remove();
+            });
+        }
+
+        // 设置当前活动拼图
+        function setActivePiece(pieceId) {
+            // 移除之前的活动状态
+            if (activePiece) {
+                const prevPiece = document.getElementById(activePiece);
+                if (prevPiece) {
+                    prevPiece.classList.remove('active');
+                }
+            }
+
+            activePiece = pieceId;
+
+            // 设置新的活动状态
+            if (pieceId) {
+                const piece = document.getElementById(pieceId);
+                if (piece) {
+                    piece.classList.add('active');
+                    document.getElementById('debugInfo').textContent =
+                        `调试模式: 编辑 ${pieceId} (↑↓←→ 调整，Shift+方向键加速，Ctrl+C复制)`;
+                }
+            } else {
+                document.getElementById('debugInfo').textContent =
+                    "调试模式: 开启 (点击拼图选中，方向键微调，Shift+方向键加速，Ctrl+C复制参数)";
+            }
+        }
+
+        // 处理调试模式下的键盘事件
+        function handleDebugKeys(e) {
+            if (!debugMode || !activePiece) return;
+
+            // 方向键控制位置
+            const step = e.shiftKey ? 0.5 : 0.1; // 按住Shift键加速调整
+            let updated = false;
+
+            if (e.key === 'ArrowUp') {
+                correctPositions[activePiece].top -= step;
+                updated = true;
+            } else if (e.key === 'ArrowDown') {
+                correctPositions[activePiece].top += step;
+                updated = true;
+            } else if (e.key === 'ArrowLeft') {
+                correctPositions[activePiece].left -= step;
+                updated = true;
+            } else if (e.key === 'ArrowRight') {
+                correctPositions[activePiece].left += step;
+                updated = true;
+            }
+
+            // 如果位置有更新，重新绘制标记并更新拼图位置
+            if (updated) {
+                e.preventDefault();
+                drawPositionMarkers();
+
+                // 获取当前选中的拼图
+                const piece = document.getElementById(activePiece);
+                if (piece) {
+                    // 无论拼图是否已在正确位置，都更新它的位置
+                    const frame = document.getElementById('background-frame');
+                    const frameRect = frame.getBoundingClientRect();
+                    const parentRect = piece.offsetParent.getBoundingClientRect();
+
+                    // 重新计算正确位置
+                    piece.correctTop = frameRect.top + (correctPositions[activePiece].top / 100) * frameRect.height;
+                    piece.correctLeft = frameRect.left + (correctPositions[activePiece].left / 100) * frameRect.width;
+
+                    // 计算相对于父元素的位置
+                    const newTop = piece.correctTop - parentRect.top - (piece.offsetHeight / 2);
+                    const newLeft = piece.correctLeft - parentRect.left - (piece.offsetWidth / 2);
+
+                    piece.style.top = `${newTop}px`;
+                    piece.style.left = `${newLeft}px`;
+
+                    // 检查位置并更新状态
+                    checkPosition(piece);
+                }
+            }
+        }
+
+        // 复制当前位置参数到剪贴板（精确到一位小数）
+        function copyPositions() {
+            // 深拷贝并格式化数值为一位小数
+            const formattedPositions = JSON.parse(JSON.stringify(correctPositions));
+            Object.keys(formattedPositions).forEach(id => {
+                formattedPositions[id].top = parseFloat(formattedPositions[id].top.toFixed(1));
+                formattedPositions[id].left = parseFloat(formattedPositions[id].left.toFixed(1));
+            });
+
+            const positionsStr = JSON.stringify(formattedPositions, null, 4);
+            const codeStr = `const correctPositions = ${positionsStr};`;
+
+            navigator.clipboard.writeText(codeStr).then(() => {
+                const originalText = document.getElementById('debugInfo').textContent;
+                document.getElementById('debugInfo').textContent = "参数已复制到剪贴板！";
+
+                setTimeout(() => {
+                    document.getElementById('debugInfo').textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        // 动态更新拼图大小和位置
+        function updatePieceSizesAndPositions() {
+            const frame = document.getElementById('background-frame');
+            const frameRect = frame.getBoundingClientRect();
+
+            document.querySelectorAll('.puzzle-piece').forEach(piece => {
+                const id = piece.id;
+                const pos = correctPositions[id];
+                const scale = piece.dataset.scale;
+
+                // 基于背景框计算拼图大小
+                const baseSize = frameRect.width * 0.45;
+                piece.style.width = `${baseSize * scale}px`;
+
+                // 存储正确位置坐标（中心点）
+                piece.correctTop = frameRect.top + (pos.top / 100) * frameRect.height;
+                piece.correctLeft = frameRect.left + (pos.left / 100) * frameRect.width;
+
+                // 如果在调试模式且是当前选中的拼图，让它跟随标记位置
+                if (debugMode && activePiece === id) {
+                    const parentRect = piece.offsetParent.getBoundingClientRect();
+
+                    // 计算相对于父元素的位置
+                    const newTop = piece.correctTop - parentRect.top - (piece.offsetHeight / 2);
+                    const newLeft = piece.correctLeft - parentRect.left - (piece.offsetWidth / 2);
+
+                    piece.style.top = `${newTop}px`;
+                    piece.style.left = `${newLeft}px`;
+                }
+            });
+
+            // 如果在调试模式，更新标记
+            if (debugMode) {
+                drawPositionMarkers();
+            }
+        }
+
+        // 初始化拖拽事件（根据设备类型选择）
+        function initDragEvents() {
+            const pieces = document.querySelectorAll('.puzzle-piece');
+
+            pieces.forEach(piece => {
+                // 桌面端鼠标事件
+                piece.addEventListener('mousedown', startDrag);
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('mouseup', endDrag);
+
+                // 移动端触摸事件
+                piece.addEventListener('touchstart', startDrag, { passive: false });
+                document.addEventListener('touchmove', drag, { passive: false });
+                document.addEventListener('touchend', endDrag);
+            });
+
+            function startDrag(e) {
+                e.preventDefault();
+                // 统一处理鼠标和触摸事件的坐标获取
+                const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+                const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+
+                // 记录初始位置和偏移
+                this.startX = clientX;
+                this.startY = clientY;
+                this.initialTop = parseFloat(this.style.top) || 0;
+                this.initialLeft = parseFloat(this.style.left) || 0;
+
+                // 如果已锁定且不在调试模式，不允许拖拽
+                if (this.classList.contains('locked') && !debugMode) {
+                    this.isDragging = false;
+                    return;
+                }
+
+                this.isDragging = true;
+                this.classList.add('dragging');
+            }
+
+            function drag(e) {
+                e.preventDefault();
+                const piece = document.querySelector('.puzzle-piece.dragging');
+                if (!piece || !piece.isDragging) return;
+
+                // 统一处理鼠标和触摸事件的坐标获取
+                const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+                const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+
+                // 计算移动距离
+                const dx = clientX - piece.startX;
+                const dy = clientY - piece.startY;
+
+                // 更新位置
+                piece.style.top = `${piece.initialTop + dy}px`;
+                piece.style.left = `${piece.initialLeft + dx}px`;
+
+                // 实时检查位置（不吸附，只显示提示）
+                if (!debugMode) {
+                    checkPosition(piece);
+                }
+            }
+
+            function endDrag(e) {
+                const piece = document.querySelector('.puzzle-piece.dragging');
+                if (!piece || !piece.isDragging) return;
+
+                piece.isDragging = false;
+                piece.classList.remove('dragging', 'near-position');
+
+                // 结束拖拽时检查位置，如果在正确范围内则吸附
+                if (!debugMode) {
+                    checkPosition(piece);
+                }
+            }
+        }
+
+        // 检查拼图是否在正确位置
+        function checkPosition(piece) {
+            if (!piece.correctTop || !piece.correctLeft) return false;
+
+            // 获取拼图元素的当前位置（中心点）
+            const pieceRect = piece.getBoundingClientRect();
+            const pieceCenterX = pieceRect.left + pieceRect.width / 2;
+            const pieceCenterY = pieceRect.top + pieceRect.height / 2;
+
+            // 计算与正确位置的距离
+            const dx = pieceCenterX - piece.correctLeft;
+            const dy = pieceCenterY - piece.correctTop;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            // 检查是否在正确位置范围内
+            if (distance < CORRECT_THRESHOLD) {
+                // 吸附到正确位置 - 关键是正确计算相对于父元素的位置
+                const parentRect = piece.offsetParent.getBoundingClientRect();
+                const newTop = piece.correctTop - parentRect.top - (pieceRect.height / 2);
+                const newLeft = piece.correctLeft - parentRect.left - (pieceRect.width / 2);
+
+                // 使用绝对定位确保位置准确
+                piece.style.top = `${newTop}px`;
+                piece.style.left = `${newLeft}px`;
+                piece.classList.add('locked', 'temp-correct');
+                correctPieces[piece.id] = true;
+
+                // 1秒后移除临时高亮
+                setTimeout(() => {
+                    piece.classList.remove('temp-correct');
+                }, 1000);
+
+                checkCompletion();
+                return true;
+            } else if (distance < NEAR_THRESHOLD) {
+                piece.classList.add('near-position');
+                return false;
+            } else {
+                piece.classList.remove('near-position', 'temp-correct');
+                return false;
+            }
+        }
+
+        // 检查是否完成
+        function checkCompletion() {
+            // 强制同步：所有锁定的拼图必须标记为正确
+            document.querySelectorAll('.puzzle-piece.locked').forEach(piece => {
+                if (correctPieces[piece.id] !== true) {
+                    console.log(`修正 ${piece.id} 状态：已锁定但标记为未正确`);
+                    correctPieces[piece.id] = true;
+                }
+            });
+
+            const allCorrect = Object.values(correctPieces).every(status => status);
+
+            if (allCorrect && !isCompleted) {
+                const completionMsg = document.getElementById('completionMessage');
+                completionMsg.classList.add('show');
+                isCompleted = true;
+
+                // 小游戏2完成，即可达成成就6
+                const currentUser = localStorage.getItem("currentLoginUser");
+                // 先从localStorage中读取所有用户数据
+                const USER_STORAGE_KEY = "gameUserAccounts";
+                let userAccounts = JSON.parse(localStorage.getItem(USER_STORAGE_KEY)) || {};
+                // 获取当前用户的完整数据（包含achi1-achi8）
+                const currentUserData = userAccounts[currentUser];
+                if (currentUserData.achi6 == 0) {
+                    currentUserData.achi6 = 1;
+                    // 保存修改（必须执行，否则刷新后会丢失）
+                    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userAccounts));
+                    alert("达成成就6");
+                }
+
+                // 3秒后自动跳转到目标页面
+                setTimeout(() => {
+                    // 替换为你要跳转的页面URL
+                    window.location.href = "../pages/page2/x9.1.html";
+                }, 3000); // 3000毫秒 = 3秒
+            } else if (!allCorrect && isCompleted) {
+                isCompleted = false;
+                document.getElementById('completionMessage').classList.remove('show');
+            }
+        }
+
+        // 打乱拼图（确保在可视范围内）
+        function shufflePieces() {
+            const frame = document.getElementById('background-frame');
+            const frameRect = frame.getBoundingClientRect();
+            const pieces = document.querySelectorAll('.puzzle-piece');
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+
+            // 重置完成状态
+            isCompleted = false;
+            document.getElementById('completionMessage').classList.remove('show');
+
+            pieces.forEach(piece => {
+                const pieceRect = piece.getBoundingClientRect();
+                let randomLeft, randomTop;
+
+                // 确保拼图出现在背景框外且在可视范围内
+                do {
+                    // 50% 概率出现在框左侧，50% 出现在框右侧
+                    randomLeft = Math.random() < 0.5
+                        ? Math.random() * (frameRect.left - pieceRect.width - 50)
+                        : frameRect.right + 50 + Math.random() * (viewportWidth - frameRect.right - pieceRect.width - 50);
+
+                    // 垂直方向随机位置，但确保完全在视口内
+                    randomTop = 50 + Math.random() * (viewportHeight - pieceRect.height - 100);
+
+                    // 边界检查
+                    if (randomLeft < 0) randomLeft = 0;
+                    if (randomLeft + pieceRect.width > viewportWidth) {
+                        randomLeft = viewportWidth - pieceRect.width;
+                    }
+                } while (
+                    // 确保不在框内
+                    randomLeft + pieceRect.width > frameRect.left &&
+                    randomLeft < frameRect.right &&
+                    randomTop + pieceRect.height > frameRect.top &&
+                    randomTop < frameRect.bottom
+                );
+
+                piece.style.top = `${randomTop}px`;
+                piece.style.left = `${randomLeft}px`;
+                piece.classList.remove('locked', 'temp-correct', 'near-position', 'active');
+            });
+        }
+
+        // 重置游戏
+        function resetGame() {
+            // 隐藏提示
+            const completionMsg = document.getElementById('completionMessage');
+            completionMsg.classList.remove('show');
+            shufflePieces();
+            Object.keys(correctPieces).forEach(key => {
+                correctPieces[key] = false;
+                const piece = document.getElementById(key);
+                if (piece) {
+                    piece.classList.remove('locked', 'temp-correct', 'near-position');
+                }
+            });
+        }
+
+        // 打乱未锁定拼图
+        function shuffleUnlockedPieces(unlockedPieces) {
+            const frame = document.getElementById('background-frame');
+            const frameRect = frame.getBoundingClientRect();
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            const isMobile = window.innerWidth <= 768;
+
+            // 计算可用区域
+            let availableAreas = [];
+
+            if (isMobile) {
+                // 移动端：背景框下方分为左右两部分
+                const bottomAreaTop = frameRect.bottom + 20;
+                const bottomAreaHeight = viewportHeight - bottomAreaTop - 40;
+
+                // 左侧区域（占背景框宽度的45%）
+                availableAreas.push({
+                    xMin: frameRect.left,
+                    xMax: frameRect.left + (frameRect.width * 0.45),
+                    yMin: bottomAreaTop,
+                    yMax: bottomAreaTop + bottomAreaHeight
+                });
+
+                // 右侧区域（占背景框宽度的45%）
+                availableAreas.push({
+                    xMin: frameRect.right - (frameRect.width * 0.45),
+                    xMax: frameRect.right,
+                    yMin: bottomAreaTop,
+                    yMax: bottomAreaTop + bottomAreaHeight
+                });
+
+                // 针对p2和p3的特殊区域（更大的底部区域）
+                const largePiecesArea = {
+                    xMin: frameRect.left - 50,  // 向左扩展50px
+                    xMax: frameRect.right + 50, // 向右扩展50px
+                    yMin: bottomAreaTop,
+                    yMax: viewportHeight - 20   // 几乎到底部
+                };
+                availableAreas.push(largePiecesArea);
+            } else {
+                // 电脑端：背景框两侧
+                availableAreas.push({
+                    xMin: 20,
+                    xMax: frameRect.left - 20,
+                    yMin: 20,
+                    yMax: viewportHeight - 20
+                });
+
+                availableAreas.push({
+                    xMin: frameRect.right + 20,
+                    xMax: viewportWidth - 20,
+                    yMin: 20,
+                    yMax: viewportHeight - 20
+                });
+            }
+
+            unlockedPieces.forEach(piece => {
+                piece.classList.remove('near-position', 'temp-correct');
+                const pieceRect = piece.getBoundingClientRect();
+                const pieceWidth = pieceRect.width;
+                const pieceHeight = pieceRect.height;
+                let randomLeft, randomTop;
+                let validPosition = false;
+
+                // 为p2和p3增加尝试次数
+                const maxAttempts = ['p2', 'p3'].includes(piece.id) ? 30 : 20;
+
+                // 为p2和p3优先选择更大的区域
+                let candidateAreas = availableAreas;
+                if (['p2', 'p3'].includes(piece.id) && isMobile) {
+                    // 优先使用为大尺寸拼图准备的特殊区域
+                    candidateAreas = [availableAreas[2], availableAreas[0], availableAreas[1]];
+                }
+
+                for (let i = 0; i < maxAttempts; i++) {
+                    // 随机选择一个可用区域
+                    const area = candidateAreas[Math.floor(Math.random() * candidateAreas.length)];
+
+                    // 确保区域足够放置拼图
+                    if (area.xMax - area.xMin < pieceWidth || area.yMax - area.yMin < pieceHeight) {
+                        continue;
+                    }
+
+                    // 在选中区域内随机位置
+                    randomLeft = area.xMin + (Math.random() * (area.xMax - area.xMin - pieceWidth));
+                    randomTop = area.yMin + (Math.random() * (area.yMax - area.yMin - pieceHeight));
+
+                    // 边界二次检查
+                    if (randomLeft < 0) randomLeft = 0;
+                    if (randomLeft + pieceWidth > viewportWidth) {
+                        randomLeft = viewportWidth - pieceWidth;
+                    }
+                    if (randomTop < 0) randomTop = 0;
+                    if (randomTop + pieceHeight > viewportHeight) {
+                        randomTop = viewportHeight - pieceHeight;
+                    }
+
+                    // 检查是否与锁定拼图重叠
+                    validPosition = true;
+                    document.querySelectorAll('.puzzle-piece').forEach(locked => {
+                        if (correctPieces[locked.id]) {
+                            const lockedRect = locked.getBoundingClientRect();
+                            const testRect = {
+                                left: randomLeft,
+                                top: randomTop,
+                                right: randomLeft + pieceWidth,
+                                bottom: randomTop + pieceHeight
+                            };
+
+                            if (testRect.right > lockedRect.left &&
+                                testRect.left < lockedRect.right &&
+                                testRect.bottom > lockedRect.top &&
+                                testRect.top < lockedRect.bottom) {
+                                validPosition = false;
+                            }
+                        }
+                    });
+
+                    if (validPosition) break;
+                }
+
+                // 强制p2和p3在移动端必须位于背景框下方
+                if (isMobile && ['p2', 'p3'].includes(piece.id) && !validPosition) {
+                    // 如果多次尝试失败，强制放置在底部区域
+                    const area = availableAreas[2];
+                    randomLeft = area.xMin + (Math.random() * (area.xMax - area.xMin - pieceWidth));
+                    randomTop = area.yMin + (Math.random() * (area.yMax - area.yMin - pieceHeight));
+                    validPosition = true;
+                }
+
+                // 转换为相对于父元素的位置
+                const parentRect = piece.offsetParent.getBoundingClientRect();
+                piece.style.left = validPosition ? `${randomLeft - parentRect.left}px` : `${Math.random() * (parentRect.width - pieceWidth)}px`;
+                piece.style.top = validPosition ? `${randomTop - parentRect.top}px` : `${Math.random() * (parentRect.height - pieceHeight)}px`;
+            });
+        }
+
+        // 页面加载完成后初始化
+        window.onload = initGame;
+    </script>
+</body>
+
+</html>

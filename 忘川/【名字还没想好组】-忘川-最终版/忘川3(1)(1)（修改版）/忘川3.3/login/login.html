@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>游戏登录 | 注册</title>
+    <!-- 外部资源：字体图标 + 密码加密库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.2.0/crypto-js.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            /* 更现代的字体 */
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            background: url(../images/月台、封面.jpg) center/cover no-repeat fixed;
+            backdrop-filter: blur(6px);
+            /* 稍强模糊，让背景更柔和 */
+            /* 新增背景渐变层，让容器与背景融合更自然 */
+            background-color: rgba(15, 23, 42, 0.4);
+            background-blend-mode: overlay;
+        }
+
+        /* 容器核心样式：简约通透 + 精致阴影 */
+        .container {
+            width: 100%;
+            max-width: 420px;
+            /* 适度缩小宽度，更显精致 */
+            border-radius: 20px;
+            /* 更大圆角，更柔和 */
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+            /* 更细腻的阴影，避免厚重 */
+            overflow: hidden;
+            background-color: rgba(255, 255, 255, 0.18);
+            /* 降低透明度，更显高级 */
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            /* 极细边框，弱化边缘 */
+        }
+
+        .container:hover {
+            transform: translateY(-4px);
+            /* 更柔和的悬浮 */
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 头部：简化布局，突出标题 */
+        .header {
+            text-align: center;
+            padding: 35px 20px 20px;
+            /* 减少上下内边距，更紧凑 */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            /* 更淡的边框 */
+        }
+
+        .header h1 {
+            font-size: 24px;
+            /* 稍小字号，更显简约 */
+            font-weight: 500;
+            /* 降低字重，避免厚重 */
+            color: #fff;
+            margin-bottom: 6px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            /* 更淡的文字阴影 */
+        }
+
+        .header p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.75);
+            /* 降低透明度，更柔和 */
+            text-shadow: none;
+            /* 移除副标题阴影，更简约 */
+        }
+
+        /* 表单容器：规整间距 */
+        .form-container {
+            padding: 28px 24px;
+            /* 统一内边距，更规整 */
+        }
+
+        /* 表单组：统一间距，简化样式 */
+        .form-group {
+            margin-bottom: 20px;
+            /* 统一间距 */
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 400;
+            /* 常规字重，更简约 */
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px 16px;
+            /* 稍减内边距，更紧凑 */
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            /* 更淡的边框 */
+            border-radius: 12px;
+            /* 更大圆角，更柔和 */
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #121212;
+            /* 新增输入框内阴影，提升质感 */
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* 输入框聚焦：更细腻的反馈 */
+        .form-group input:focus {
+            border-color: rgba(255, 255, 255, 0.5);
+            /* 半透明白边框，更柔和 */
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 0 0 0 2px rgba(255, 255, 255, 0.2);
+            /* 双层阴影，更显质感 */
+            outline: none;
+        }
+
+        /* 错误状态：更淡的红色，避免刺眼 */
+        .form-group input.input-error {
+            border-color: rgba(255, 107, 107, 0.4);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 0 0 0 2px rgba(255, 107, 107, 0.15);
+        }
+
+        /* 密码图标：简化样式 */
+        .form-group .toggle-password {
+            position: absolute;
+            right: 16px;
+            top: 42px;
+            /* 微调位置，更居中 */
+            color: rgba(0, 0, 0, 0.5);
+            /* 更淡的颜色 */
+            cursor: pointer;
+            font-size: 15px;
+            z-index: 10;
+            transition: color 0.2s ease;
+        }
+
+        .form-group .toggle-password:hover {
+            color: rgba(0, 0, 0, 0.7);
+            /* 更柔和的hover变化 */
+        }
+
+        /* 密码强度：简化布局，更协调 */
+        .password-strength {
+            margin-top: 6px;
+            font-size: 12px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .strength-bar {
+            display: flex;
+            gap: 3px;
+            /* 减小间距，更紧凑 */
+            margin-right: 8px;
+            flex: 1;
+            max-width: 100px;
+            /* 缩短强度条，更简约 */
+        }
+
+        .strength-item {
+            flex: 1;
+            height: 3px;
+            /* 减细强度条，更精致 */
+            border-radius: 2px;
+            background-color: rgba(255, 255, 255, 0.2);
+            transition: background-color 0.3s ease;
+        }
+
+        .strength-text {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* 记住密码：简化样式 */
+        .remember-group {
+            display: flex;
+            align-items: center;
+            margin: 8px 0 24px;
+            /* 调整间距，更规整 */
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        .remember-group input {
+            width: auto;
+            margin-right: 7px;
+            cursor: pointer;
+            accent-color: rgba(255, 255, 255, 0.8);
+            /* 更淡的选中色 */
+            height: 14px;
+            /* 统一复选框大小 */
+            width: 14px;
+        }
+
+        .remember-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.75);
+            font-weight: 400;
+        }
+
+        /* 按钮：柔和渐变 + 细腻反馈 */
+        .btn {
+            width: 100%;
+            padding: 13px;
+            /* 新增柔和渐变，提升唯美感 */
+            background: linear-gradient(135deg, rgba(30, 30, 30, 0.85), rgba(50, 50, 50, 0.85));
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            /* 减小图标间距，更紧凑 */
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            /* 更淡的阴影 */
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, rgba(40, 40, 40, 0.9), rgba(60, 60, 60, 0.9));
+            /* 渐变加深，更细腻 */
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 按钮加载：简化样式 */
+        .btn.loading {
+            background: linear-gradient(135deg, rgba(80, 80, 80, 0.7), rgba(100, 100, 100, 0.7));
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn.loading i {
+            animation: spin 1.2s linear infinite;
+            /* 稍慢的动画，更柔和 */
+            font-size: 14px;
+            /* 缩小加载图标 */
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* 表单切换：简约分隔 */
+        .switch-form {
+            text-align: center;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .switch-form a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 3px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        /* 链接下划线：简约动画 */
+        .switch-form a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background-color: rgba(255, 255, 255, 0.7);
+            transition: width 0.2s ease;
+        }
+
+        .switch-form a:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .switch-form a:hover::after {
+            width: 100%;
+            /* hover时显示下划线，更简约 */
+        }
+
+        /* 消息提示：柔和样式 */
+        .message {
+            padding: 11px 14px;
+            margin: 0 0 16px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 13px;
+            display: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            /* 淡阴影，提升质感 */
+        }
+
+        .message.error {
+            background-color: rgba(254, 242, 242, 0.6);
+            /* 降低透明度，更柔和 */
+            color: rgba(220, 53, 69, 0.85);
+            /* 淡红色，避免刺眼 */
+            border: 1px solid rgba(254, 205, 213, 0.5);
+        }
+
+        .message.success {
+            background-color: rgba(240, 253, 244, 0.6);
+            color: rgba(21, 128, 61, 0.85);
+            /* 淡绿色 */
+            border: 1px solid rgba(187, 247, 208, 0.5);
+        }
+
+        /* 表单切换动画：更柔和 */
+        .form-page {
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+            /* 慢一点的动画，更优雅 */
+        }
+
+        .active-form {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            /* 更小的位移 */
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 响应式：细节优化 */
+        @media (max-width: 375px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .form-container {
+                padding: 24px 20px;
+            }
+
+            .form-group input {
+                padding: 12px 14px;
+                font-size: 13px;
+            }
+
+            .btn {
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            .switch-form {
+                margin-top: 20px;
+                padding-top: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- 头部标题区：简化元素，突出核心 -->
+        <div class="header">
+            <h1 id="form-title">账号登录</h1>
+            <p id="form-subtitle">登录后继续您的游戏旅程</p>
+        </div>
+
+        <!-- 表单容器：规整布局 -->
+        <div class="form-container">
+            <!-- 登录表单：移除冗余元素 -->
+            <div id="login-page" class="form-page active-form">
+                <div class="message error" id="login-error">
+                    <i class="fa fa-exclamation-circle mr-2"></i>
+                    <span id="login-error-text">用户名或密码错误，请重试</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-username">用户名</label>
+                    <input type="text" id="login-username" placeholder="请输入用户名" autocomplete="username" />
+                    <!-- 移除冗余的用户图标，减少视觉干扰 -->
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">密码</label>
+                    <input type="password" id="login-password" placeholder="请输入密码" autocomplete="current-password" />
+                    <i class="fas fa-eye-slash toggle-password" onclick="togglePassword('login-password', this)"></i>
+                </div>
+
+                <div class="remember-group">
+                    <input type="checkbox" id="remember-login" checked>
+                    <label for="remember-login">记住登录状态</label>
+                </div>
+
+                <button class="btn" id="login-btn" onclick="handleLogin()">
+                    <i class="fa fa-sign-in-alt"></i>
+                    登录
+                </button>
+
+                <div class="switch-form">
+                    还没有账号？
+                    <a onclick="showRegister()">立即注册</a>
+                </div>
+            </div>
+
+            <!-- 注册表单：保持与登录表单风格统一 -->
+            <div id="register-page" class="form-page">
+                <div class="message error" id="register-error">
+                    <i class="fa fa-exclamation-circle mr-2"></i>
+                    <span id="register-error-text">请完善信息后重试</span>
+                </div>
+
+                <div class="message success" id="register-success">
+                    <i class="fa fa-check-circle mr-2"></i>
+                    注册成功！正在跳转到登录页...
+                </div>
+
+                <div class="form-group">
+                    <label for="register-username">用户名</label>
+                    <input type="text" id="register-username" placeholder="请设置3-15位用户名（字母/数字）" autocomplete="username"
+                        onblur="checkUsernameUnique()" />
+                    <!-- 移除冗余图标 -->
+                </div>
+
+                <div class="form-group">
+                    <label for="register-password">设置密码</label>
+                    <input type="password" id="register-password" placeholder="请设置6-20位密码" autocomplete="new-password"
+                        oninput="checkPasswordStrength()" />
+                    <i class="fas fa-eye-slash toggle-password" onclick="togglePassword('register-password', this)"></i>
+                    <div class="password-strength">
+                        <div class="strength-bar">
+                            <div class="strength-item" id="strength-1"></div>
+                            <div class="strength-item" id="strength-2"></div>
+                            <div class="strength-item" id="strength-3"></div>
+                        </div>
+                        <span class="strength-text" id="strength-text">密码强度：未输入</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-password">确认密码</label>
+                    <input type="password" id="confirm-password" placeholder="请再次输入密码" autocomplete="new-password"
+                        onblur="checkPasswordMatch()" />
+                    <i class="fas fa-eye-slash toggle-password" onclick="togglePassword('confirm-password', this)"></i>
+                </div>
+
+                <button class="btn" id="register-btn" onclick="handleRegister()">
+                    <i class="fa fa-user-plus"></i>
+                    注册
+                </button>
+
+                <div class="switch-form">
+                    已有账号？
+                    <a onclick="showLogin()">立即登录</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 保留所有核心功能代码，仅优化视觉相关的细节逻辑
+        const USER_STORAGE_KEY = "gameUserAccounts";
+        const REMEMBER_KEY = "gameRememberUser";
+        const ENCRYPT_KEY = "game_encrypt_key_2024";
+        let userAccounts = JSON.parse(localStorage.getItem(USER_STORAGE_KEY)) || {};
+
+        // 表单切换逻辑（保持不变）
+        function showLogin() {
+            document.getElementById("login-page").classList.add("active-form");
+            document.getElementById("register-page").classList.remove("active-form");
+            document.getElementById("form-title").textContent = "账号登录";
+            document.getElementById("form-subtitle").textContent = "登录后继续您的游戏旅程";
+            hideAllMessages();
+            clearInputErrors();
+            loadRememberedUser();
+        }
+
+        function showRegister() {
+            document.getElementById("register-page").classList.add("active-form");
+            document.getElementById("login-page").classList.remove("active-form");
+            document.getElementById("form-title").textContent = "账号注册";
+            document.getElementById("form-subtitle").textContent = "创建新账号，开始游戏";
+            hideAllMessages();
+            clearInputErrors();
+            document.getElementById("register-username").value = "";
+            document.getElementById("register-password").value = "";
+            document.getElementById("confirm-password").value = "";
+            resetPasswordStrength();
+        }
+
+        // 工具函数（优化密码强度颜色，更柔和）
+        function hideAllMessages() {
+            document.querySelectorAll(".message").forEach(msg => msg.style.display = "none");
+        }
+
+        function clearInputErrors() {
+            document.querySelectorAll(".input-error").forEach(input => input.classList.remove("input-error"));
+        }
+
+        function togglePassword(inputId, iconElement) {
+            const passwordInput = document.getElementById(inputId);
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                iconElement.classList.replace("fa-eye-slash", "fa-eye");
+            } else {
+                passwordInput.type = "password";
+                iconElement.classList.replace("fa-eye", "fa-eye-slash");
+            }
+        }
+
+        function encryptPassword(password) {
+            return CryptoJS.AES.encrypt(password, ENCRYPT_KEY).toString();
+        }
+
+        function decryptPassword(encryptedPassword) {
+            try {
+                const bytes = CryptoJS.AES.decrypt(encryptedPassword, ENCRYPT_KEY);
+                return bytes.toString(CryptoJS.enc.Utf8);
+            } catch (error) {
+                console.error("密码解密失败:", error);
+                return "";
+            }
+        }
+
+        function saveUserAccounts() {
+            try {
+                localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userAccounts));
+                return true;
+            } catch (error) {
+                console.error("用户数据保存失败:", error);
+                showRegisterError("存储空间不足，请清理浏览器缓存后重试");
+                return false;
+            }
+        }
+
+        function setBtnLoading(btnId, isLoading) {
+            const btn = document.getElementById(btnId);
+            if (isLoading) {
+                btn.classList.add("loading");
+                btn.disabled = true;
+                const originalHtml = btn.innerHTML;
+                btn.dataset.originalHtml = originalHtml;
+                btn.innerHTML = `<i class="fa fa-spinner"></i> 处理中`; // 简化加载文本
+            } else {
+                btn.classList.remove("loading");
+                btn.disabled = false;
+                btn.innerHTML = btn.dataset.originalHtml || btn.innerHTML;
+            }
+        }
+
+        // 注册相关功能（优化强度条颜色，更柔和）
+        function checkUsernameUnique() {
+            const username = document.getElementById("register-username").value.trim();
+            const usernameInput = document.getElementById("register-username");
+
+            if (!username) {
+                usernameInput.classList.remove("input-error");
+                return;
+            }
+
+            const usernameReg = /^[a-zA-Z0-9]{3,15}$/;
+            if (!usernameReg.test(username)) {
+                showRegisterError("用户名需为3-15位字母或数字组合");
+                usernameInput.classList.add("input-error");
+                return;
+            }
+
+            if (userAccounts[username]) {
+                showRegisterError(`用户名「${username}」已被占用，请更换`);
+                usernameInput.classList.add("input-error");
+            } else {
+                usernameInput.classList.remove("input-error");
+                hideAllMessages();
+            }
+        }
+
+        // 优化密码强度颜色，更符合唯美风格
+        function checkPasswordStrength() {
+            const password = document.getElementById("register-password").value;
+            const strengthItems = [
+                document.getElementById("strength-1"),
+                document.getElementById("strength-2"),
+                document.getElementById("strength-3")
+            ];
+            const strengthText = document.getElementById("strength-text");
+
+            strengthItems.forEach(item => item.style.backgroundColor = "rgba(255, 255, 255, 0.2)");
+
+            if (!password) {
+                strengthText.textContent = "密码强度：未输入";
+                return;
+            }
+
+            if (password.length < 6) {
+                strengthText.textContent = "密码强度：过短";
+                strengthItems[0].style.backgroundColor = "rgba(255, 107, 107, 0.6)"; // 淡红色
+                return;
+            }
+
+            let strength = 0;
+            if (password.length >= 6 && password.length < 12) strength += 1;
+            if (password.length >= 12) strength += 2;
+            if (/[a-zA-Z]/.test(password)) strength += 1;
+            if (/[0-9]/.test(password)) strength += 1;
+            if (/[^a-zA-Z0-9]/.test(password)) strength += 1;
+
+            if (strength <= 2) {
+                strengthText.textContent = "密码强度：弱";
+                strengthItems[0].style.backgroundColor = "rgba(255, 107, 107, 0.6)";
+            } else if (strength <= 4) {
+                strengthText.textContent = "密码强度：中";
+                strengthItems[0].style.backgroundColor = "rgba(255, 209, 102, 0.6)"; // 淡黄色
+                strengthItems[1].style.backgroundColor = "rgba(255, 209, 102, 0.6)";
+            } else {
+                strengthText.textContent = "密码强度：强";
+                strengthItems[0].style.backgroundColor = "rgba(6, 214, 160, 0.6)"; // 淡绿色
+                strengthItems[1].style.backgroundColor = "rgba(6, 214, 160, 0.6)";
+                strengthItems[2].style.backgroundColor = "rgba(6, 214, 160, 0.6)";
+            }
+        }
+
+        function resetPasswordStrength() {
+            const strengthItems = [
+                document.getElementById("strength-1"),
+                document.getElementById("strength-2"),
+                document.getElementById("strength-3")
+            ];
+            strengthItems.forEach(item => item.style.backgroundColor = "rgba(255, 255, 255, 0.2)");
+            document.getElementById("strength-text").textContent = "密码强度：未输入";
+        }
+
+        function checkPasswordMatch() {
+            const password = document.getElementById("register-password").value;
+            const confirmPassword = document.getElementById("confirm-password").value;
+            const confirmInput = document.getElementById("confirm-password");
+
+            if (!confirmPassword) {
+                confirmInput.classList.remove("input-error");
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showRegisterError("两次输入的密码不一致");
+                confirmInput.classList.add("input-error");
+            } else {
+                confirmInput.classList.remove("input-error");
+                hideAllMessages();
+            }
+        }
+
+        function showRegisterError(message) {
+            const errorElem = document.getElementById("register-error");
+            const errorTextElem = document.getElementById("register-error-text");
+            errorTextElem.textContent = message;
+            errorElem.style.display = "block";
+            document.getElementById("register-success").style.display = "none";
+        }
+
+        async function handleRegister() {
+            const username = document.getElementById("register-username").value.trim();
+            const password = document.getElementById("register-password").value;
+            const confirmPassword = document.getElementById("confirm-password").value;
+
+            setBtnLoading("register-btn", true);
+
+            try {
+                clearInputErrors();
+                hideAllMessages();
+
+                if (!username || !password || !confirmPassword) throw new Error("请完善所有必填字段");
+                const usernameReg = /^[a-zA-Z0-9]{3,15}$/;
+                if (!usernameReg.test(username)) throw new Error("用户名需为3-15位字母或数字组合");
+                if (userAccounts[username]) throw new Error(`用户名「${username}」已被占用，请更换`);
+                if (password.length < 6 || password.length > 20) throw new Error("密码需为6-20位字符");
+                if (password !== confirmPassword) throw new Error("两次输入的密码不一致");
+
+                const encryptedPwd = encryptPassword(password);
+                // 初始化8个成就变量，默认0（未达成）
+                userAccounts[username] = {
+                    password: encryptedPwd,
+                    achi1: 0,
+                    achi2: 0,
+                    achi3: 0,
+                    achi4: 0,
+                    achi5: 0,
+                    achi6: 0,
+                    achi7: 0,
+                    achi8: 0
+                };
+
+                const saveSuccess = saveUserAccounts();
+                if (!saveSuccess) throw new Error("账号创建失败，请重试");
+
+                document.getElementById("register-success").style.display = "block";
+                setTimeout(() => {
+                    document.getElementById("login-username").value = username;
+                    showLogin();
+                }, 1200);
+
+            } catch (error) {
+                showRegisterError(error.message);
+                if (error.message.includes("用户名")) document.getElementById("register-username").classList.add("input-error");
+                else if (error.message.includes("密码")) {
+                    document.getElementById("register-password").classList.add("input-error");
+                    document.getElementById("confirm-password").classList.add("input-error");
+                }
+
+            } finally {
+                setTimeout(() => setBtnLoading("register-btn", false), 500);
+            }
+        }
+
+        // 登录相关功能（保持不变）
+        function loadRememberedUser() {
+            try {
+                const rememberData = JSON.parse(localStorage.getItem(REMEMBER_KEY));
+                if (rememberData && rememberData.username && rememberData.encryptedPwd) {
+                    const password = decryptPassword(rememberData.encryptedPwd);
+                    document.getElementById("login-username").value = rememberData.username;
+                    document.getElementById("login-password").value = password;
+                    document.getElementById("remember-login").checked = true;
+                }
+            } catch (error) {
+                console.error("加载记住密码失败:", error);
+                localStorage.removeItem(REMEMBER_KEY);
+            }
+        }
+
+        function saveRememberedUser(username, password) {
+            try {
+                const encryptedPwd = encryptPassword(password);
+                localStorage.setItem(REMEMBER_KEY, JSON.stringify({ username, encryptedPwd }));
+            } catch (error) {
+                console.error("保存记住密码失败:", error);
+            }
+        }
+
+        function clearRememberedUser() {
+            localStorage.removeItem(REMEMBER_KEY);
+        }
+
+        async function handleLogin() {
+            const username = document.getElementById("login-username").value.trim();
+            const password = document.getElementById("login-password").value;
+            const remember = document.getElementById("remember-login").checked;
+
+            setBtnLoading("login-btn", true);
+
+            try {
+                clearInputErrors();
+                hideAllMessages();
+
+                if (!username || !password) throw new Error("请输入用户名和密码");
+                if (!userAccounts[username]) throw new Error(`用户名「${username}」不存在，请先注册`);
+                
+                const storedPwd = userAccounts[username].password;
+                const decryptedPwd = decryptPassword(storedPwd);
+                if (decryptedPwd !== password) throw new Error("密码错误，请重新输入");
+
+                if (remember) saveRememberedUser(username, password);
+                else clearRememberedUser();
+
+                localStorage.setItem("currentLoginUser", username);
+                setTimeout(() => window.location.href = "../menu/menu.html", 800);
+
+            } catch (error) {
+                const errorElem = document.getElementById("login-error");
+                const errorTextElem = document.getElementById("login-error-text");
+                errorTextElem.textContent = error.message;
+                errorElem.style.display = "block";
+                document.getElementById("login-username").classList.add("input-error");
+                document.getElementById("login-password").classList.add("input-error");
+
+            } finally {
+                setTimeout(() => setBtnLoading("login-btn", false), 500);
+            }
+        }
+
+        // 页面初始化（保持不变）
+        window.addEventListener("DOMContentLoaded", () => {
+            userAccounts = JSON.parse(localStorage.getItem(USER_STORAGE_KEY)) || {};
+            loadRememberedUser();
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    const isLoginActive = document.getElementById("login-page").classList.contains("active-form");
+                    isLoginActive ? handleLogin() : handleRegister();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

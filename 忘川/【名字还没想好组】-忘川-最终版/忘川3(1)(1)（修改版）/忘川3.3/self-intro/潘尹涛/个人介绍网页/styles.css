@@ -1,0 +1,277 @@
+@font-face {
+  font-family: 'Zhi Mang Xing';
+  src: url('./fonts/ZhiMangXing-Regular.ttf') format('woff2');
+  font-display: swap; /* 优化加载，先显示备用字体，加载好后替换 */
+}
+
+/* 开场视频 */
+#intro-video {
+  position: fixed;
+  top:0;
+  left:0;
+  width:100vw;
+  height:100vh;
+  object-fit: cover;
+  z-index:-1;
+  pointer-events: none;
+}
+
+/* 顶部文字渐变显示 */
+#top-text {
+  position: absolute;
+  top: 18%;
+  left: 100%;
+  transform: translateX(-73%);
+  font-size: 6rem;
+  font-weight: bold;
+  font-family: 'Zhi Mang Xing','KaiTi', 'STKaiti', 'LiSu', cursive; /* 使用行书风格 */
+  color: transparent;
+  background: linear-gradient(to right, #ff9a9e, #fad0c4);
+  -webkit-background-clip: text;
+  animation: revealText 4s forwards;
+  white-space: nowrap;
+  z-index:2;
+      cursor: pointer; /* 可选，提示用户点击 */
+    pointer-events: auto; /* 允许点击 */
+}
+
+/* 中央提示语 */
+#center-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2rem;
+  color: white;
+  animation: fadeIn 2s forwards;
+  z-index:2;
+      cursor: pointer; /* 可选，提示用户点击 */
+    pointer-events: auto; /* 允许点击 */
+}
+
+/* 文字动画 */
+@keyframes revealText {
+  0% { width:0; }
+  100% { width:100%; }
+}
+
+@keyframes fadeIn {
+  0% { opacity:0; }
+  100% { opacity:1; }
+}
+
+
+
+/* 视频背景全屏覆盖 */
+#bg-video {
+    position: fixed;
+    /* 固定在窗口 */
+    top: 0;
+    left: 0;
+    width: 100vw;
+    /* 占满整个视口宽度 */
+    height: 100vh;
+    /* 占满整个视口高度 */
+    object-fit: cover;
+    /* 自动裁剪，保持比例，填满屏幕 */
+    z-index: -2;
+    /* 让它在最底层，不挡住其他内容 */
+
+     pointer-events: none;
+}
+
+/* 遮罩层，让背景变暗 */
+#video-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.4);
+    /* 黑色半透明，0.4可以调整深浅 */
+    z-index: 0;
+    /* 盖在视频上，但在文字下 */
+}
+
+/* 个人介绍整体布局 */
+.intro-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    /* 水平居中 */
+    align-items: center;
+    /* 垂直居中 */
+    height: 100vh;
+    /* 占满整个视口 */
+    text-align: center;
+    z-index: 1;
+    /* 确保显示在视频上面 */
+}
+
+/* 介绍卡片 */
+.intro-card {
+    background: rgba(255, 255, 255, 0.2);
+    /* 半透明白色 */
+    backdrop-filter: blur(10px);
+    /* 毛玻璃效果 */
+    border-radius: 20px;
+    padding: 40px 60px;
+    max-width: 600px;
+    color: #fff;
+    /* 文字白色 */
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    /*过渡效果 */
+}
+
+.intro-card:hover {
+    transform: translateY(-10px);
+    /* 卡片上浮 10px */
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+    /* 阴影加深 */
+}
+
+
+/* 淡入动画关键帧 */
+@keyframes fadeInUp {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+        /* 从下往上轻微移动 */
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 应用到文字元素 */
+.intro-card h1,
+.intro-card .subtitle,
+.intro-card .description {
+    animation: fadeInUp 1s ease forwards;
+    /* 动画持续1秒，缓动效果，保持最终状态 */
+}
+
+/* 延迟让文字依次出现 */
+.intro-card h1 {
+    animation-delay: 0.2s;
+}
+
+.intro-card .subtitle {
+    animation-delay: 0.5s;
+}
+
+.intro-card .description {
+    animation-delay: 0.8s;
+}
+
+/* 渐变文字和阴影 */
+.intro-card h1 {
+    background: linear-gradient(90deg, #ff9a9e, #fad0c4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+    animation-delay: 0.2s;
+}
+
+/* 给子标题加阴影 */
+.intro-card .subtitle {
+    text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.3);
+    animation-delay: 0.5s;
+}
+
+/* 给描述文字加阴影 */
+.intro-card .description {
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
+    animation-delay: 0.8s;
+}
+/* 标题悬停效果 */
+.intro-card h1:hover {
+  transform: scale(1.05);             /* 放大 5% */
+  text-shadow: 3px 3px 12px rgba(0,0,0,0.5); /* 阴影加强 */
+  transition: transform 0.3s ease, text-shadow 0.3s ease;
+}
+
+/* 子标题悬停效果 */
+.intro-card .subtitle:hover {
+  transform: scale(1.03);             /* 放大 3% */
+  text-shadow: 2px 2px 8px rgba(0,0,0,0.4);
+  transition: transform 0.3s ease, text-shadow 0.3s ease;
+}
+
+/* 描述文字悬停效果 */
+.intro-card .description:hover {
+  transform: scale(1.02);             /* 放大 2% */
+  text-shadow: 1px 1px 6px rgba(0,0,0,0.35);
+  transition: transform 0.3s ease, text-shadow 0.3s ease;
+}
+
+
+/* 圆形头像样式 */
+.avatar {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    /* 裁剪成合适的比例 */
+    border-radius: 50%;
+    /* 变成圆形 */
+    object-position: center 30%;
+    /* 调整显示位置，第二个值越大，人脸越往下 */
+    border: 3px solid rgba(255, 255, 255, 0.8);
+    /* 白色边框 */
+    margin-bottom: 20px;
+    /* 头像和标题留点距离 */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    /* 阴影让头像更突出 */
+}
+
+.avatar:hover {
+    transform: scale(1.4);
+    /*鼠标悬停时放大 1.1 倍 */
+}
+
+/* 文字样式 */
+.intro-card h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    font-size: 1.2rem;
+    opacity: 0.85;
+    margin-bottom: 20px;
+}
+
+.description {
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+
+/* 按钮固定在页面底部中央 */
+.rainbow-arc-btn {
+    position: fixed;          /* 固定在视口 */
+    bottom: 20px;             /* 距离底部20px */
+    left: 50%;                /* 水平居中 */
+    transform: translateX(-50%);
+    width: 120px;
+    height: 60px;
+    border: none;
+    border-radius: 60px 60px 0 0;  /* 上半圆弧 */
+    background: conic-gradient(red, orange, yellow, green, blue, indigo, violet);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+    line-height: 60px;
+    transition: transform 0.2s;
+    font-size: 1.2rem;
+     opacity: 0.8; 
+}
+
+.rainbow-arc-btn:hover {
+    transform: translateX(-50%) scale(1.1);
+   
+}

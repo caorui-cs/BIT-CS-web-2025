@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>忘川</title>
+  <link rel="stylesheet" href="../page.css" />
+  <style>
+    .background-slider {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      opacity: 1;
+    }
+
+    .background-image {
+      background-image: url("../../images/车厢.jpg");
+      /* 第一张背景图片的路径 */
+      position: absolute;
+      /* 使用绝对定位，相对于父容器 */
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      /* 保持图片完整显示，可能会有留白 */
+      background-repeat: no-repeat;
+      background-position: center;
+      /* 图片居中对齐 */
+      background-color: black;
+      /* 设置未被填充区域的背景颜色为黑色 */
+    }
+
+    #selection_box {
+      display: none;
+    }
+  </style>
+
+
+</head>
+
+<body>
+  <div class="background-slider">
+    <div class="background-image" id="1"></div>
+    <div class="background-image" id="2"></div>
+  </div>
+
+  <div id="move" onclick="{ next_move();}"></div>
+  <div id="dialog" onclick="{next_move();}"></div>
+  <div id="text-box" onclick="{next_move();}">
+    <p id="name"></p>
+    <p id="texts"></p>
+  </div>
+  <div class="right"><img id="right" src="../bigpos/none.png" /></div>
+  <div id="selection_box">
+    <p>
+      <input type="button" value="打开手机" class="selection" id="option1" onclick="{goto('w1.1.html'); }" />
+    </p>
+  </div>
+  <!--第一个选择-->
+
+  <div id="menu">
+
+    <button class="op" id="op_return" onClick="Return()">
+      <strong>首页</strong></button>
+    <button class="op" id="op_load" onClick="redirectToNewPage('../../archive/load.html')">
+      <strong>读档</strong></button>
+    <button class="op" id="op_save" onClick="redirectToNewPage('../../archive/load.html')">
+      <strong>存档</strong></button>
+    <button class="op" id="op_auto" onClick="startAutoClick();">
+      <strong>自动</strong></button>
+
+  </div>
+
+  <!--
+    <div class="menuwindow" id="skip">
+      <h1 class="menutitle" id="config_h1">是否跳过这一章节</h1>
+
+      <div class="menuitemleft">
+        <button type="submit" class="btn" id="btn1" onClick="skip();">
+          是
+        </button>
+      </div>
+
+      <div class="menuitemright">
+        <button
+          type="submit"
+          class="btn"
+          id="btn2"
+          onClick="document.getElementById('skip').classList.toggle('active');"
+        >
+          否
+        </button>
+      </div>
+    </div>-->
+
+  <!--<script>
+      window.localStorage.WCHgamename = op.gamename;
+      window.localStorage.WCHbackgroundIMG = op.background[click];
+      window.onload = function () {
+  click = window.localStorage.nowclick || 0; // 默认值设为 0
+};
+    </script>-->
+  <script>
+    window.localStorage.WCHgamename = op.gamename;
+
+    // 强制设置初始背景
+    window.localStorage.WCHbackgroundIMG = op.background[0];
+
+    window.onload = function () {
+      click = parseInt(window.localStorage.nowclick) || 0;
+
+      // 确保两个背景层初始状态正确
+      document.getElementById("1").style.backgroundImage = `url('${op.background[0]}')`;
+      document.getElementById("2").style.backgroundImage = `url('${op.background[0]}')`;
+
+      // 根据num值设置正确的透明度
+      document.getElementById("1").style.opacity = (num === 0) ? 1 : 0;
+      document.getElementById("2").style.opacity = (num === 1) ? 1 : 0;
+
+      // 初始化num值
+      num = 0;
+    };
+  </script>
+  <script src="../jquery-3.6.0.min.js"></script>
+  <script src="../page-transitions.js"></script>
+
+  <script src="w2.1.js"></script>
+  <script src="../control.js"></script>
+
+  <script src="../../patch.js"></script>
+      <!-- 音乐控制逻辑 -->
+    <script src="../../Music/musicControl.js"></script>
+    <script src="../../Music/randomPlay.js"></script>
+</body>
+
+</html>

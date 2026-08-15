@@ -1,0 +1,265 @@
+body{
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    -webkit-user-select:none;
+    -moz-user-select:none;
+    -ms-user-select:none;
+    user-select:none;
+
+    display: flex;
+    justify-content: center;
+}
+#tips{
+    position:absolute;
+    bottom:85%;
+    width: auto;
+    font-family: '仿宋';
+    color:#e4171e;
+    font-size: 30px;
+    font-weight: bold;
+    text-shadow: 2px 2px 5px rgb(81, 61, 61);
+}
+
+#selection_box {
+    position: absolute;
+    bottom: 50%;
+    width: auto;
+}
+.selection {
+    width: 600px; 
+    height: auto;
+    margin-top: 20px;
+    padding: 25px;
+    display: flex; /* 用于居中内容 */
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    font-family: "仿宋", sans-serif;
+    font-weight: 900;
+    color: #8a6d4a; /* 暖棕色，呼应画面色调 */
+    gap: 20px;
+    text-shadow: 1px 1px px rgba(128, 106, 86, 0.5); /* 柔和阴影 */
+    opacity: 0.9; 
+    border-radius: 30px;
+    backdrop-filter: blur(5px);
+    background-color: rgba(235, 225, 210, 0.8); /* 浅米色半透背景 */
+    box-shadow: rgba(0, 0, 0, 0.2) 2px 6px 6px;
+    border: 2px rgba(255, 255, 255, 0.6) solid;
+    border-bottom: 2px rgba(180, 160, 140, 0.5) solid;
+    border-right: 2px rgba(180, 160, 140, 0.5) solid;
+    transition: all 0.2s ease; /* 统一过渡效果，使变化更流畅 */
+}
+.selection:hover {
+    transform: translate(2px, -3px); /* 更细腻的位移 */
+    backdrop-filter: blur(10px);
+    box-shadow: rgba(0, 0, 0, 0.4) 3px 8px 8px;
+    color: #6d4c2f; /* 更深的棕色 */
+}
+.selection:active {
+    transform: translate(0, 2px); /* 点击时的轻微下沉 */
+    box-shadow: rgba(0, 0, 0, 0.4) 2px 6px 6px;
+    color: #5d4025; /* 深棕色 */
+}
+
+
+
+#move {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0); 
+}
+
+
+#dialog{
+    position: absolute;
+    bottom: 1%;
+    left:3%;
+    right:3%;
+    height: 30%;
+    padding: 15px;
+    
+    background: transparent;
+    background-color: #96939390;/*
+    border: 2px solid rgba(255, 255, 255, 0.2);*/
+    backdrop-filter: blur(5px);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    color: #fff;
+    border-radius: 10px;
+}
+
+#text-box{
+    position: absolute;
+    bottom: 3%;
+    left: 9%;
+    right:10%;
+    width: 75%;
+    height: 30%;
+}
+#text-box p#name{
+    color: #fff;
+    font-family: '仿宋'; 
+    font-size: 35px;
+    text-align: left;
+    text-shadow: 2px 2px 5px black;
+    margin-top: 1.5%;
+    margin-bottom: 1%;
+    /* 
+    margin-left: 5%; */
+    font-weight: bold;
+
+}
+
+
+#text-box p#texts{
+    color: rgb(255, 255, 255);
+    font-family: '仿宋';
+    font-size: 28px;
+    text-align: left;
+    text-shadow: 2px 2px 5px black;
+    font-weight: bold;
+    margin-left: 8%;
+    margin-bottom: 20%;
+}
+
+.right{
+    position: absolute;
+    top: 8%;
+    right: 20%;
+    width: auto;
+    height: 150%;
+    z-index: -2;
+}
+.right img{
+    height: 100%;
+}
+
+#menu{
+    position: absolute;
+    bottom: 3%;
+    right: 5%;
+    width: auto;
+    height: 5%;
+}
+
+.op {
+    float: right;
+    border: none;
+    color: white;
+    font-size: 25px;
+    background: transparent;
+    font-family: "Poppins", sans-serif;
+    margin: 0 10px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+/* 底部发光效果 */
+.op::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.8);
+    transform: scaleX(0);
+    transition: transform 0.25s ease;
+}
+
+.op:hover {
+    background: rgba(0, 0, 0, 0.2);
+    color: #f0f0f0;
+}
+
+.op:hover::after {
+    transform: scaleX(1);
+}
+
+/* 点击波纹效果 */
+.op:active {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.op:active::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120%;
+    height: 120%;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    animation: ripple 0.5s ease-out;
+}
+
+@keyframes ripple {
+    to {
+        transform: translate(-50%, -50%) scale(2);
+        opacity: 0;
+    }
+}
+
+/* ===== 页面过渡效果 ===== */
+#transition-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #000; /* 黑色背景 */
+  z-index: 9999; /* 确保在最上层 */
+  opacity: 0; /* 初始透明 */
+  pointer-events: none; /* 不阻挡点击事件 */
+  transition: opacity 0.8s ease-in-out; /* 过渡效果 */
+}
+
+#transition-overlay.active {
+  opacity: 1; /* 显示黑色覆盖层 */
+}
+
+.loading-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 1s ease-in-out infinite;
+  display: none; /* 默认隐藏 */
+}
+
+#transition-overlay.active .loading-spinner {
+  display: block; /* 激活时显示 */
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.op:active {
+  background: rgba(0, 0, 0, 0.3);
+  /* 移除原有的box-shadow */
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.8);
+  animation: fadeOut 0.3s forwards;
+}

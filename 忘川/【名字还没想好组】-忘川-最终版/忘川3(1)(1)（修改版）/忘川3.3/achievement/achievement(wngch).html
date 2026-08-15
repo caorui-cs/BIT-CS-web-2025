@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<title>成就界面</title>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- shortcut icon是小图标：标签页左侧、收藏到书签时的图标、手机浏览器添加到主屏幕的图标 -->
+    <!-- <link rel="shortcut icon" href="../素材/小立绘/FA01A_D020.webp" /> -->
+    <title>Achievement(wngch)</title>
+    <link rel="stylesheet" href="./style.css">
+    <!--type="text/css"说明文件的内容类型是纯文本CSS，现在基本可写可不写；写上只是为了兼容老规范。-->
+    <link rel="stylesheet" type="text/css" href="./htmleaf-demo.css">
+</head>
+
+<body>
+    <div class="wrapper">
+        <header class="htmleaf-header">
+            <h1 style="color: rgb(255, 255, 255);">成 就</h1>
+            <div class="htmleaf-links">
+                <!-- 这里的a标签有两个class -->
+                <!-- window.open(...) 就是“调用 window 对象的 open 方法”
+                功能：打开（或跳转到）另一个网址。 两个参数分别是要去的新地址和打开方式（_self是在当前标签页跳转） 所以后面的target="_blank"好像是多余了-->
+                <!-- title属性只是一个“提示文本”，鼠标悬停时会弹出小气泡 -->
+                <a class="htmleaf-icon icon-htmleaf-home-outline" onclick="window.open('../menu/menu.html', '_self')"
+                    title="返回首页" target="_blank"><span>
+                        返回主页</span></a>
+                <!-- <a class="htmleaf-icon icon-htmleaf-arrow-forward-outline"
+                    onclick="window.open('../登录/menu.html', '_self')" title="返回上一页" target="_blank"><span>
+                        返回上一页</span></a> -->
+            </div>
+        </header>
+        <script>
+            // 等页面所有资源加载完后，再执行这里的代码
+            window.onload = function () {
+                const currentUser = localStorage.getItem("currentLoginUser");
+                // 先从localStorage中读取所有用户数据
+                const USER_STORAGE_KEY = "gameUserAccounts";
+                let userAccounts = JSON.parse(localStorage.getItem(USER_STORAGE_KEY)) || {};
+
+                // 获取当前用户的完整数据（包含achi1-achi8）
+                const currentUserData = userAccounts[currentUser];
+                
+                // achi1应该是用户的成就1是否达成的一个标记变量
+                var i = currentUserData.achi1;
+                // DOM方法获取第一块
+                if (i == 1) {
+                    var tmp = document.getElementById('1');
+                    // 语法：element.setAttribute(属性名, 属性值);
+                    // calc() 是 CSS 的计算函数，浏览器在渲染时会把里面的表达式算出来。结果：卡片的宽度 = 父容器 25% 再减去 2rem 的空白（一行4张卡片刚好留出8rem的空白）
+                    //  cursor 控制“鼠标指针形状”。pointer 就是常见的小手图标，提示用户“这里可点”
+                    // filter 是 CSS 的滤镜属性,brightness(2) 把元素亮度提高到 200%（原图两倍亮）
+                    tmp.setAttribute('style', 'width: calc(25% - 2rem); margin: 1rem;cursor: pointer; filter:brightness(2);');
+                    // p11是第一张卡片的正面div
+                    document.getElementById('p11').innerHTML = "缘尽于此";
+                    // p12是第一张卡片的背面div
+                }
+                var i = currentUserData.achi2;
+                if (i == 1) {
+                    var tmp = document.getElementById('2');
+                    tmp.setAttribute('style', 'width: calc(25% - 2rem); margin: 1rem;cursor: pointer; filter:brightness(2);');
+                    document.getElementById('p21').innerHTML = "无始无终";
+                }
+                var i = currentUserData.achi3;
+                if (i == 1) {
+                    var tmp = document.getElementById('3');
+                    tmp.setAttribute('style', 'width: calc(25% - 2rem); margin: 1rem;cursor: pointer; filter:brightness(2);');
+                    document.getElementById('p31').innerHTML = "携手同归";
+                }
+                var i = currentUserData.achi4;
+                if (i == 1) {
+                    var tmp = document.getElementById('4');
+                    tmp.setAttribute('style', 'width: calc(25% - 2rem); margin: 1rem;cursor: pointer; filter:brightness(2);');
+                    document.getElementById('p41').innerHTML = "再续前缘";
+                }
+                var i = currentUserData.achi5;
+                if (i == 1) {
+                    var tmp = document.getElementById('5');
+                    tmp.setAttribute('style', 'width: calc(25% - 2rem); margin: 1rem;cursor: pointer; filter:brightness(2);');
+                    document.getElementById('p51').innerHTML = "音途旅人";
+                }
+                var i = currentUserData.achi6;
+                if (i == 1) {
+                    var tmp = document.getElementById('6');
+                    tmp.setAttribute('style', 'width: calc(25% - 2rem); margin: 1rem;cursor: pointer; filter:brightness(2);');
+                    document.getElementById('p61').innerHTML = "拼合往昔";
+                }
+                var i = currentUserData.achi7;
+                if (i == 1) {
+                    var tmp = document.getElementById('7');
+                    tmp.setAttribute('style', 'width: calc(25% - 2rem); margin: 1rem;cursor: pointer; filter:brightness(2);');
+                    document.getElementById('p71').innerHTML = "一刻永恒";
+                }
+                var a = Number(currentUserData.achi1) || 0;
+                var b = Number(currentUserData.achi2) || 0;
+                var c = Number(currentUserData.achi3) || 0;
+                var d = Number(currentUserData.achi4) || 0;
+                var i = a + b + c + d;
+                if (i == 4) {
+                    var tmp = document.getElementById('8');
+                    tmp.setAttribute('style', 'width: calc(25% - 2rem); margin: 1rem;cursor: pointer; filter:brightness(2);');
+                    document.getElementById('p81').innerHTML = "结局全览";
+                }
+            }
+        </script>
+        <div class="cols">
+            <!-- ontouchstart 是HTML 的触摸事件属性,触摸的瞬间触发。
+             toggle是“切换” 方法。this元素的class如果有'hover'字符串，toggle就会将其去掉；如果没有，toggle就会加上-->
+            <div id=1 class="col" ontouchstart="this.classList.toggle('hover');">
+                <div class="container">
+                    <div class="front" style="background-image: url(./成就系统素材/小立绘/成就1.webp)">
+                        <div class="inner">
+                            <p id=p11>Locked</p>
+                            <span>尘缘已尽</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="inner">
+                            <p id=p12 class="backstyle">达成坏结局</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id=2 class="col" ontouchstart="this.classList.toggle('hover');">
+                <div class="container">
+                    <div class="front" style="background-image: url(./成就系统素材/小立绘/成就2.webp)">
+                        <div class="inner">
+                            <p id=p21>Locked</p>
+                            <span>周而复始</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="inner">
+                            <p id=p22 class="backstyle">达成循环结局</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id=3 class="col" ontouchstart="this.classList.toggle('hover');">
+                <div class="container">
+                    <div class="front" style="background-image: url(./成就系统素材/小立绘/成就3.webp)">
+                        <div class="inner">
+                            <p id=p31>Locked</p>
+                            <span>共赴忘川</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="inner">
+                            <p id=p32 class="backstyle">达成共饮忘川结局</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id=4 class="col" ontouchstart="this.classList.toggle('hover');">
+                <div class="container">
+                    <div class="front" style="background-image: url(./成就系统素材/小立绘/成就4.webp)">
+                        <div class="inner">
+                            <p id=p41>Locked</p>
+                            <span>重逢有时</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="inner">
+                            <p id=p42 class="backstyle">达成好结局</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id=5 class="col" ontouchstart="this.classList.toggle('hover');">
+                <div class="container">
+                    <div class="front" style="background-image: url(./成就系统素材/小立绘/成就5.webp)">
+                        <div class="inner">
+                            <p id=p51>Locked</p>
+                            <span>指尖流年</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="inner">
+                            <p id=p52 class="backstyle">音游获得最高评价</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id=6 class="col" ontouchstart="this.classList.toggle('hover');">
+                <div class="container">
+                    <div class="front" style="background-image: url(./成就系统素材/小立绘/成就6.webp)">
+                        <div class="inner">
+                            <p id=p61>Locked</p>
+                            <span>妙手速拼</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="inner">
+                            <p id=p62 class="backstyle">快速完成拼图</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id=7 class="col" ontouchstart="this.classList.toggle('hover');">
+                <div class="container">
+                    <div class="front" style="background-image: url(./成就系统素材/小立绘/成就7.webp)">
+                        <div class="inner">
+                            <p id=p71>Locked</p>
+                            <span>情之所至</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="inner">
+                            <p id=p72 class="backstyle">选择 “亲吻” 互动选项</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id=8 class="col" ontouchstart="this.classList.toggle('hover');">
+                <div class="container">
+                    <div class="front" style="background-image: url(./成就系统素材/小立绘/成就8.webp)">
+                        <div class="inner">
+                            <p id=p81>Locked</p>
+                            <span>遍历诸相</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="inner">
+                            <p id=p82 class="backstyle">解锁全部四个结局</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

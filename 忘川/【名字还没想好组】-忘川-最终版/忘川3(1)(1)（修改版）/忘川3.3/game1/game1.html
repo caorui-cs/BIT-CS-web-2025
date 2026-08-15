@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>钢琴块</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* 保持原有样式，新增视觉消失动画 */
+     .background-slider {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -3;
+  opacity: 1;
+}
+
+.background-image {
+  background-image: url("车厢.jpg");
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-color: black;
+}
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      user-select: none;
+      transition: all 0.3s ease;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background-image: url("车厢.jpg");
+      color: #333;
+      padding: 20px;
+    }
+
+    .game-title {
+      font-size: 2.2rem;
+      margin: 20px 0 30px;
+      color: white;
+      text-align: center;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .game-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .game-info {
+      background-color: rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      padding: 20px;
+      width: 280px;
+      height: 630px;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    .info-title {
+      color: #3a4a5c;
+      font-size: 1.3rem;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eee;
+      font-weight: 500;
+    }
+
+    .instructions {
+      height: 500px;
+      padding-right: 10px;
+      overflow-y: auto;
+    }
+
+    .instructions::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .instructions::-webkit-scrollbar-thumb {
+      background-color: #ddd;
+      border-radius: 5px;
+    }
+
+    .instruction-item {
+      line-height: 1.3;
+      margin-bottom: 20px;
+    }
+
+    .instruction-item h3 {
+      color: #555;
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+      font-weight: 500;
+    }
+
+    .instruction-item p {
+      color: #666;
+      font-size: 0.9rem;
+      padding-left: 5px;
+    }
+
+    .control-keys {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0 15px 5px;
+    }
+
+    .key {
+      background-color: #f0f2f5;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .game-stats {
+      display: flex;
+      justify-content: space-between;
+      width: 280px;
+      padding: 12px 15px;
+      background-color: white;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .score-board,
+    .combo-indicator,
+    .level-indicator,
+    .remaining-games {
+      font-weight: 500;
+      color: #3a4a5c;
+    }
+
+    .game-container {
+      position: relative;
+      width: 280px;
+      height: 450px;
+      border: 1px solid #e0e0e0;
+      background-color: #fafafa;
+      overflow: hidden;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+      /* 新增：底部视觉参考线，明确方块消失边界 */
+      border-bottom: 3px solid rgba(230, 0, 0, 0.2);
+    }
+
+    .row {
+      display: flex;
+      width: 100%;
+      height: 70px;
+      position: absolute;
+      will-change: transform, opacity;
+      /* 优化硬件加速 */
+      transform: translateY(0);
+      backface-visibility: hidden;
+      perspective: 1000px;
+      /* 新增：方块消失时的淡出动画，与判定同步 */
+      transition: transform 0.05s linear, opacity 0.1s ease-out;
+    }
+
+    .block {
+      flex: 1;
+      border: 1px solid #f0f0f0;
+      cursor: pointer;
+      background-color: #fafafa;
+      transition: all 0.15s ease;
+    }
+
+    .block.white {
+      background-color: #3a4a5c;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .block.clicked {
+      background-color: #e0e5ec;
+      transform: scale(0.95);
+    }
+
+    .block.missed {
+      background-color: #ffecec;
+      border-color: #ffd5d5;
+      /* 新增：错过时的闪烁动画，延迟触发 */
+      animation: flash 0.5s ease 0.1s forwards;
+    }
+
+    @keyframes flash {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.6;
+      }
+    }
+
+    /* 新增：方块超出屏幕后的淡出类 */
+    .row.offscreen {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: white;
+      z-index: 100;
+      padding: 20px;
+      text-align: center;
+      border-radius: 12px;
+    }
+
+    .screen:not(.active) {
+      display: none;
+    }
+
+    .start-screen h1 {
+      margin-bottom: 25px;
+      font-size: 1.8rem;
+      color: white;
+      font-weight: 300;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .difficulty-select {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .difficulty-btn {
+      padding: 8px 18px;
+      border: 1px solid #e0e0e0;
+      background: white;
+      color: #555;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .difficulty-btn.active {
+      background-color: #3a4a5c;
+      color: white;
+      border-color: #3a4a5c;
+      box-shadow: 0 4px 12px rgba(58, 74, 92, 0.2);
+    }
+
+    .difficulty-btn:hover:not(.active) {
+      border-color: #ccc;
+      background-color: #f8f9fa;
+    }
+
+    .btn {
+      padding: 10px 25px;
+      font-size: 1rem;
+      background-color: #3a4a5c;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(58, 74, 92, 0.15);
+    }
+
+    .btn:hover {
+      background-color: #4a5c72;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(58, 74, 92, 0.2);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .end-screen h2,
+    .pause-screen h2 {
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+      color: #3a4a5c;
+      font-weight: 400;
+    }
+
+    .final-stats {
+      background-color: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: left;
+      width: 85%;
+      border: 1px solid #eee;
+    }
+
+    .final-score {
+      margin: 8px 0;
+      font-size: 0.95rem;
+      color: #555;
+    }
+
+    .countdown-number {
+      font-size: 3.5rem;
+      color: #3a4a5c;
+      font-weight: 300;
+      animation: pulse 1s ease-in-out;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.1);
+        opacity: 0.8;
+      }
+    }
+
+    .game-controls {
+      margin-top: 15px;
+      display: flex;
+      gap: 12px;
+      width: 280px;
+    }
+
+    .pause-btn,
+    .sound-btn {
+      background-color: white;
+      padding: 10px;
+      border: 1px solid #e0e0e0;
+      color: #555;
+      font-size: 0.95rem;
+      flex: 1;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .pause-btn:hover,
+    .sound-btn:hover {
+      background-color: #f8f9fa;
+      border-color: #d0d0d0;
+    }
+
+    .sound-btn.muted i:nth-child(1) {
+      display: none;
+    }
+
+    .sound-btn:not(.muted) i:nth-child(2) {
+      display: none;
+    }
+
+    .mobile-controls {
+      display: none;
+      margin-top: 15px;
+      width: 280px;
+      gap: 4px;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .mobile-btn {
+      aspect-ratio: 1;
+      background-color: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .mobile-btn:active {
+      background-color: #e0e5ec;
+      transform: scale(0.95);
+    }
+
+    .death-reason {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: rgba(255, 255, 255, 0.95);
+      color: #e74c3c;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      z-index: 150;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(5px);
+      /* 新增：延迟显示死亡原因，与视觉消失同步 */
+      animation: fadeIn 0.3s ease 0.2s forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    .combo-effect {
+      position: absolute;
+      right: 15px;
+      bottom: 15px;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #3a4a5c;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .combo-effect.show {
+      opacity: 1;
+      transform: translateY(-10px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .level-up-notification {
+      position: absolute;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: rgba(76, 209, 55, 0.9);
+      color: white;
+      padding: 5px 15px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+      transform: translateX(-50%) translateY(-20px);
+      box-shadow: 0 4px 12px rgba(76, 209, 55, 0.2);
+    }
+
+    .level-up-notification.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .high-score {
+      font-size: 0.95rem;
+      margin-top: 20px;
+      color: #666;
+    }
+
+    .remaining-games-container {
+      background-color: white;
+      padding: 12px 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      text-align: center;
+      width: 280px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    /* 新增：视觉辅助线（可选显示，帮助玩家判断消失位置） */
+    .visual-guide {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background-color: rgba(230, 0, 0, 0.3);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    @media (max-width: 480px) {
+      .mobile-controls {
+        display: grid;
+      }
+
+      .game-info {
+        order: 3;
+        width: 100%;
+        height: auto;
+        margin-bottom: 20px;
+      }
+
+      .game-title {
+        font-size: 1.8rem;
+        margin: 15px 0 20px;
+      }
+
+      .game-wrapper {
+        gap: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="background-slider">
+  <div class="background-image" id="1"></div>
+</div>
+  <h1 class="game-title">钢琴块</h1>
+
+  <div class="game-wrapper">
+    <div class="game-column">
+      <div class="remaining-games-container">
+        <span class="remaining-games">剩余游戏次数: <span id="remainingGames">3</span></span>
+      </div>
+
+      <div class="game-stats">
+        <div class="stat-item">
+          <span class="score-board">分数: <span id="score">0</span></span>
+        </div>
+        <div class="stat-item">
+          <span class="combo-indicator">连击: <span id="combo">0</span></span>
+        </div>
+        <div class="stat-item">
+          <span class="level-indicator">关卡: <span id="level">1</span></span>
+        </div>
+      </div>
+
+      <div class="game-container" id="gameContainer">
+        <!-- 新增：视觉辅助线，明确方块消失边界 -->
+        <div class="visual-guide"></div>
+
+        <div class="death-reason" id="deathReason"></div>
+        <div class="combo-effect" id="comboEffect">+3 连击</div>
+        <div class="level-up-notification" id="levelUpNotification">
+          关卡提升: <span id="currentLevel">2</span>
+        </div>
+
+        <div class="screen start-screen active" id="startScreen">
+          <h1>&nbsp;</h1>
+          <div class="difficulty-select">
+            <button class="difficulty-btn active" data-speed="3" data-acceleration="0.3"
+              data-level-step="20">简单</button>
+            <button class="difficulty-btn" data-speed="5" data-acceleration="0.5" data-level-step="15">中等</button>
+            <button class="difficulty-btn" data-speed="7" data-acceleration="0.7" data-level-step="10">困难</button>
+          </div>
+          <button class="btn start-btn" id="startBtn">开始游戏</button>
+          <div class="high-score">
+            最高分: <span id="highScore">0</span>
+          </div>
+        </div>
+
+        <div class="screen end-screen" id="endScreen">
+          <h2>游戏结束</h2>
+          <div class="final-stats">
+            <p class="final-score">最终分数: <span id="finalScore">0</span></p>
+            <p class="final-score">最高连击: <span id="maxCombo">0</span></p>
+            <p class="final-score">达到关卡: <span id="finalLevel">1</span></p>
+            <p class="final-score">最高分: <span id="endHighScore">0</span></p>
+          </div>
+          <button class="btn restart-btn" id="restartBtn">再来一次</button>
+        </div>
+
+        <div class="screen pause-screen" id="pauseScreen">
+          <h2>游戏暂停</h2>
+          <button class="btn resume-btn" id="resumeBtn">继续</button>
+          <button class="btn restart-btn" id="pauseRestartBtn">重新开始</button>
+        </div>
+
+        <div class="screen countdown-screen" id="countdownScreen">
+          <div class="countdown-number" id="countdownNumber">3</div>
+        </div>
+      </div>
+
+      <div class="game-controls">
+        <button class="pause-btn" id="pauseBtn" style="display: none;">暂停</button>
+        <button class="sound-btn" id="soundBtn">
+          <i class="fas fa-volume-up"></i>
+          <i class="fas fa-volume-mute"></i>
+        </button>
+      </div>
+
+      <div class="mobile-controls" id="mobileControls">
+        <div class="mobile-btn" data-index="0"></div>
+        <div class="mobile-btn" data-index="1"></div>
+        <div class="mobile-btn" data-index="2"></div>
+        <div class="mobile-btn" data-index="3"></div>
+      </div>
+    </div>
+
+    <div class="game-info">
+      <h2 class="info-title">游戏说明</h2>
+      <div class="instructions">
+        <div class="instruction-item">
+          <h3>游戏目标</h3>
+          <p>点击下落的深色方块获得分数，避免点击浅色区域或错过深色方块。</p>
+          <p><strong>注意：您有3次游戏机会，完成后将自动跳转。</strong></p>
+          <p><strong>视觉提示：方块完全越过底部红色辅助线后，才会判定为错过</strong></p>
+        </div>
+
+        <div class="instruction-item">
+          <h3>结束原因</h3>
+          <p>1. 深色方块完全移出屏幕（越过红色辅助线）而未被点击</p>
+          <p>2. 点击了深色方块以外的浅色区域</p>
+        </div>
+
+        <div class="instruction-item">
+          <h3>得分规则</h3>
+          <p>1. 点击一个深色方块得1分</p>
+          <p>2. 连续点击(连击)可获得额外奖励分</p>
+          <p>3. 分数越高，方块下落速度越快（速度越快，判定容错区域越大）</p>
+        </div>
+
+        <div class="instruction-item">
+          <h3>操作方式</h3>
+          <p>电脑端:</p>
+          <div class="control-keys">
+            <div class="key">1</div>
+            <div class="key">2</div>
+            <div class="key">3</div>
+            <div class="key">4</div>
+          </div>
+          <p>或</p>
+          <div class="control-keys">
+            <div class="key">A</div>
+            <div class="key">S</div>
+            <div class="key">D</div>
+            <div class="key">F</div>
+          </div>
+          <p>空格键: 暂停/继续游戏</p>
+          <p>移动端: 点击底部对应位置的按钮</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 键盘输入状态跟踪
+    const keyStates = {
+      'Digit1': false, 'Digit2': false, 'Digit3': false, 'Digit4': false,
+      'KeyA': false, 'KeyS': false, 'KeyD': false, 'KeyF': false,
+      'Space': false
+    };
+
+    // 键盘输入缓冲处理
+    const keyInputBuffer = [];
+    const MAX_BUFFER_SIZE = 10;
+    const INPUT_DELAY = 5; // 降低输入延迟
+
+    // 游戏次数控制变量
+    let gameCount = 0;
+    const MAX_GAMES = 3;
+    const NEXT_PAGE_URL = "#";
+
+    // 新增：判定延迟常量（毫秒）- 确保视觉消失后再判定
+    const JUDGMENT_DELAY = 30;
+    // 新增：判定计时器缓存 - 避免重复判定
+    const judgmentTimers = new Map();
+
+    // 音效生成器
+    class PianoSound {
+      constructor() {
+        this.audioContext = null;
+        this.notes = [261.63, 329.63, 392.00, 440.00]; // C4, E4, G4, A4
+        this.effects = {
+          combo: 880.00,
+          levelUp: 659.25,
+          gameOver: 196.00,
+          countdown: 523.25,
+          // 新增：方块完全消失音效（与判定同步）
+          blockDisappear: 329.63
+        };
+        this.muted = localStorage.getItem('pianoSoundMuted') === 'true' || false;
+      }
+
+      init() {
+        if (!this.audioContext) {
+          this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        localStorage.setItem('pianoSoundMuted', this.muted);
+        return this.muted;
+      }
+
+      playNote(index) {
+        if (this.muted || !this.audioContext) return;
+
+        const oscillator = this.audioContext.createOscillator();
+        const gainNode = this.audioContext.createGain();
+
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(this.notes[index], this.audioContext.currentTime);
+        gainNode.gain.setValueAtTime(0.1, this.audioContext.currentTime);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(this.audioContext.destination);
+
+        oscillator.start();
+        gainNode.gain.exponentialRampToValueAtTime(0.001, this.audioContext.currentTime + 0.3);
+        oscillator.stop(this.audioContext.currentTime + 0.3);
+      }
+
+      playEffect(effectName) {
+        if (this.muted || !this.audioContext || !this.effects[effectName]) return;
+
+        const oscillator = this.audioContext.createOscillator();
+        const gainNode = this.audioContext.createGain();
+
+        oscillator.type = effectName === 'gameOver' ? 'sawtooth' :
+          effectName === 'blockDisappear' ? 'triangle' : 'sine';
+        oscillator.frequency.setValueAtTime(this.effects[effectName], this.audioContext.currentTime);
+        gainNode.gain.setValueAtTime(effectName === 'blockDisappear' ? 0.08 : 0.1, this.audioContext.currentTime);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(this.audioContext.destination);
+
+        oscillator.start();
+        gainNode.gain.exponentialRampToValueAtTime(0.001, this.audioContext.currentTime + 0.2);
+        oscillator.stop(this.audioContext.currentTime + 0.2);
+      }
+    }
+
+    // 游戏主逻辑
+    const sound = new PianoSound();
+    const gameContainer = document.getElementById('gameContainer');
+    const deathReasonElement = document.getElementById('deathReason');
+
+    // DOM元素缓存
+    const scoreElement = document.getElementById('score');
+    const comboElement = document.getElementById('combo');
+    const levelElement = document.getElementById('level');
+    const highScoreElement = document.getElementById('highScore');
+    const remainingGamesElement = document.getElementById('remainingGames');
+    const startScreen = document.getElementById('startScreen');
+    const endScreen = document.getElementById('endScreen');
+    const pauseScreen = document.getElementById('pauseScreen');
+    const countdownScreen = document.getElementById('countdownScreen');
+    const countdownNumber = document.getElementById('countdownNumber');
+    const comboEffect = document.getElementById('comboEffect');
+    const finalScoreElement = document.getElementById('finalScore');
+    const maxComboElement = document.getElementById('maxCombo');
+    const finalLevelElement = document.getElementById('finalLevel');
+    const endHighScoreElement = document.getElementById('endHighScore');
+    const currentLevelElement = document.getElementById('currentLevel');
+    const levelUpNotification = document.getElementById('levelUpNotification');
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resumeBtn = document.getElementById('resumeBtn');
+    const pauseRestartBtn = document.getElementById('pauseRestartBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+    const mobileControls = document.getElementById('mobileControls');
+    const mobileBtns = document.querySelectorAll('.mobile-btn');
+
+    // 游戏变量
+    let score = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let level = 1;
+    let highScore = localStorage.getItem('pianoBlockHighScore') || 0;
+    let highScoreCombo = localStorage.getItem('pianoBlockMaxCombo') || 0;
+    let isPlaying = false;
+    let isPaused = false;
+    let animationFrameId = null;
+    let gameStartTime = 0;
+    let lastUpdateTime = 0;
+    let rowSpawnTimer = 0;
+    let rowIntervalTime = 1200;
+    let pixelsPerSecond = 240;
+    let accelerationFactor = 15;
+    let levelStep = 20;
+    let selectedDifficulty = {
+      speed: 240,
+      acceleration: 15,
+      levelStep: 20
+    };
+    const BLOCKS_PER_ROW = 4;
+    const BLOCK_HEIGHT = 70;
+    // 优化：基础死亡边缘值从80增至120（确保方块完全消失）
+    const BASE_DEATH_MARGIN = 120;
+    const MAX_ROWS = 8;
+    let lastInputTime = 0;
+    let pendingLevelUp = false;
+    // 固定时间步长相关变量（毫秒）
+    const FIXED_DELTA_TIME = 16.67; // 约60 FPS
+    let accumulator = 0;
+
+    // 缓存容器高度和视觉辅助线位置
+    const containerHeight = gameContainer.clientHeight;
+    const visualGuideElement = document.querySelector('.visual-guide');
+    const visualGuidePosition = containerHeight; // 辅助线在容器底部
+
+    // 初始化最高分显示
+    highScoreElement.textContent = highScore;
+    remainingGamesElement.textContent = MAX_GAMES - gameCount;
+
+    // 初始化音效按钮状态
+    if (sound.muted) {
+      soundBtn.classList.add('muted');
+    }
+
+    // 选择难度
+    difficultyBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        difficultyBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedDifficulty = {
+          speed: parseInt(btn.dataset.speed) * 80,
+          acceleration: parseInt(btn.dataset.acceleration) * 5,
+          levelStep: parseInt(btn.dataset.levelStep)
+        };
+      });
+    });
+
+    // 显示死亡原因（与视觉消失同步）
+    function showDeathReason(reason) {
+      deathReasonElement.textContent = reason;
+      // 延迟显示，确保玩家看到方块消失动画
+      setTimeout(() => {
+        deathReasonElement.style.display = 'block';
+
+        setTimeout(() => {
+          deathReasonElement.style.display = 'none';
+        }, 2000);
+      }, JUDGMENT_DELAY + 50);
+    }
+
+    // 新增：清除所有判定计时器（游戏重置/暂停时）
+    function clearAllJudgmentTimers() {
+      judgmentTimers.forEach(timerId => clearTimeout(timerId));
+      judgmentTimers.clear();
+    }
+
+    // 开始游戏
+    function startGame() {
+      sound.init();
+      clearAllJudgmentTimers(); // 清除残留计时器
+
+      // 重置游戏状态
+      score = 0;
+      combo = 0;
+      maxCombo = 0;
+      level = 1;
+      pendingLevelUp = false;
+      accumulator = 0;
+      scoreElement.textContent = '0';
+      comboElement.textContent = '0';
+      levelElement.textContent = '1';
+
+      // 隐藏关卡提示
+      levelUpNotification.classList.remove('show');
+
+      // 设置移动参数
+      pixelsPerSecond = selectedDifficulty.speed;
+      accelerationFactor = selectedDifficulty.acceleration;
+      levelStep = selectedDifficulty.levelStep;
+      rowIntervalTime = 1200 - (selectedDifficulty.speed / 80 * 60); // 减缓生成速度，提升体验
+
+      // 清空游戏区域
+      const rows = gameContainer.querySelectorAll('.row');
+      rows.forEach(row => row.remove());
+
+      // 清空输入缓冲
+      keyInputBuffer.length = 0;
+      Object.keys(keyStates).forEach(key => keyStates[key] = false);
+
+      // 更新界面状态
+      startScreen.classList.remove('active');
+      endScreen.classList.remove('active');
+      pauseScreen.classList.remove('active');
+      pauseBtn.style.display = 'block';
+      isPlaying = true;
+      isPaused = false;
+
+      // 记录游戏开始时间
+      const now = performance.now();
+      gameStartTime = now;
+      lastUpdateTime = now;
+      rowSpawnTimer = 0;
+      lastInputTime = 0;
+
+      // 显示倒计时
+      showCountdown();
+    }
+
+    // 显示倒计时
+    function showCountdown() {
+      countdownScreen.classList.add('active');
+      let count = 3;
+      countdownNumber.textContent = count;
+
+      const countdownInterval = setInterval(() => {
+        count--;
+        if (count > 0) {
+          countdownNumber.textContent = count;
+          sound.playEffect('countdown');
+        } else {
+          clearInterval(countdownInterval);
+          countdownNumber.textContent = '开始';
+          sound.playEffect('countdown');
+
+          setTimeout(() => {
+            countdownScreen.classList.remove('active');
+            // 重置游戏时间并开始游戏循环
+            const now = performance.now();
+            gameStartTime = now;
+            lastUpdateTime = now;
+            animationFrameId = requestAnimationFrame(gameLoop);
+          }, 500);
+        }
+      }, 1000);
+    }
+
+    // 处理键盘输入缓冲
+    function processInputBuffer(timestamp) {
+      if (keyInputBuffer.length === 0) return;
+
+      if (timestamp - lastInputTime < INPUT_DELAY) return;
+
+      const key = keyInputBuffer.shift();
+      lastInputTime = timestamp;
+
+      const keyMap = {
+        'Digit1': 0, 'Digit2': 1, 'Digit3': 2, 'Digit4': 3,
+        'KeyA': 0, 'KeyS': 1, 'KeyD': 2, 'KeyF': 3
+      };
+
+      if (keyMap[key] !== undefined) {
+        const index = keyMap[key];
+        handleKeyInput(index);
+      } else if (key === 'Space') {
+        if (isPlaying && !isPaused) {
+          pauseGame();
+        } else if (isPaused) {
+          resumeGame();
+        }
+      }
+    }
+
+    // 优化：扩展可点击区域，允许方块部分超出屏幕时仍可点击
+    function handleKeyInput(index) {
+      if (!isPlaying || isPaused) return;
+
+      const rows = gameContainer.querySelectorAll('.row:not(.offscreen)'); // 排除已判定的行
+      if (rows.length > 0) {
+        // 遍历所有行，优先处理最下方的行（视觉上最接近消失的行）
+        for (let i = rows.length - 1; i >= 0; i--) {
+          const row = rows[i];
+          const blocks = row.querySelectorAll('.block');
+          const targetBlock = blocks[index];
+
+          // 检查方块是否为深色未点击状态
+          if (targetBlock && targetBlock.classList.contains('white') &&
+            !targetBlock.classList.contains('clicked')) {
+            const rect = targetBlock.getBoundingClientRect();
+            const containerRect = gameContainer.getBoundingClientRect();
+
+            // 优化：可点击区域扩展到「方块顶部未完全超过死亡线+50px」（即使大部分超出仍可点击）
+            const deathLine = containerRect.bottom + BASE_DEATH_MARGIN * 0.5;
+            if (rect.top < deathLine) {
+              const centerX = rect.width / 2;
+              const centerY = rect.height / 2;
+
+              const event = new MouseEvent('click', {
+                clientX: rect.left + centerX,
+                clientY: rect.top + centerY
+              });
+
+              targetBlock.dispatchEvent(event);
+
+              // 清除该方块的判定计时器（点击成功）
+              if (judgmentTimers.has(row)) {
+                clearTimeout(judgmentTimers.get(row));
+                judgmentTimers.delete(row);
+              }
+
+              return;
+            }
+          }
+        }
+
+        // 如果没有找到可点击的深色方块，则视为点击了浅色区域
+        handleBlackAreaClick();
+      }
+    }
+
+    // 检查是否可以安全显示关卡提升提示
+    function canShowLevelUp() {
+      const rows = gameContainer.querySelectorAll('.row');
+      const dangerZone = containerHeight - 120;
+
+      // 检查是否有方块在危险区域内
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const transform = window.getComputedStyle(row).transform;
+        const matrix = new DOMMatrix(transform);
+        const translateY = matrix.m42;
+        const bottom = translateY + 70;
+
+        if (bottom > dangerZone) {
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    // 游戏主循环 - 使用固定时间步长更新物理
+    function gameLoop(timestamp) {
+      if (!isPlaying || isPaused) return;
+
+      // 计算自上次更新以来的时间（毫秒）
+      const deltaTime = timestamp - lastUpdateTime;
+      lastUpdateTime = timestamp;
+
+      // 累积时间
+      accumulator += deltaTime;
+
+      // 处理输入缓冲
+      processInputBuffer(timestamp);
+
+      // 使用固定时间步长更新物理
+      while (accumulator >= FIXED_DELTA_TIME) {
+        // 移动方块 (转换为秒)
+        moveBlocks(FIXED_DELTA_TIME / 1000);
+
+        // 处理延迟的关卡提升
+        if (pendingLevelUp && canShowLevelUp()) {
+          showLevelUpNotification();
+          pendingLevelUp = false;
+        }
+
+        // 定时生成新行
+        rowSpawnTimer += FIXED_DELTA_TIME;
+        if (rowSpawnTimer >= rowIntervalTime) {
+          rowSpawnTimer = 0;
+          createRow();
+
+          // 限制行数
+          const rows = gameContainer.querySelectorAll('.row');
+          if (rows.length > MAX_ROWS) {
+            // 清除要删除行的判定计时器
+            if (judgmentTimers.has(rows[0])) {
+              clearTimeout(judgmentTimers.get(rows[0]));
+              judgmentTimers.delete(rows[0]);
+            }
+            rows[0].remove();
+          }
+        }
+
+        accumulator -= FIXED_DELTA_TIME;
+      }
+
+      // 继续下一帧
+      animationFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    // 结束游戏
+    function endGame(deathReason) {
+      if (!isPlaying) return;
+
+      isPlaying = false;
+      clearAllJudgmentTimers(); // 清除所有计时器
+
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+
+      pauseBtn.style.display = 'none';
+
+      showDeathReason(deathReason || "游戏结束");
+      sound.playEffect('gameOver');
+
+      // 更新游戏次数
+      gameCount++;
+      remainingGamesElement.textContent = MAX_GAMES - gameCount;
+
+      // 检查是否达到最大游戏次数
+      if (gameCount >= MAX_GAMES) {
+        // 跳转前检查最高分，若超过50分，则达成成就5
+        if (highScore >= 50) {
+          const currentUser = localStorage.getItem("currentLoginUser");
+          // 先从localStorage中读取所有用户数据
+          const USER_STORAGE_KEY = "gameUserAccounts";
+          let userAccounts = JSON.parse(localStorage.getItem(USER_STORAGE_KEY)) || {};
+          // 获取当前用户的完整数据（包含achi1-achi8）
+          const currentUserData = userAccounts[currentUser];
+          
+          if (currentUserData.achi5 == 0) {
+            currentUserData.achi5 = 1;
+            // 保存修改（必须执行，否则刷新后会丢失）
+            localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userAccounts));
+            alert("达成成就5");
+          }
+          
+        }
+        // 显示完成提示并跳转
+        setTimeout(() => {
+          alert("您已完成3次游戏，即将跳转到下一页...");
+          window.location.href = '../pages/page1/w1.1.html';
+        }, 2000);
+        return;
+      }
+
+      // 更新最高分
+      let newHighScore = false;
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('pianoBlockHighScore', highScore);
+        highScoreElement.textContent = highScore;
+        newHighScore = true;
+      }
+
+      // 更新最高连击
+      if (maxCombo > highScoreCombo) {
+        highScoreCombo = maxCombo;
+        localStorage.setItem('pianoBlockMaxCombo', highScoreCombo);
+      }
+
+      // 更新结束界面
+      finalScoreElement.textContent = score;
+      maxComboElement.textContent = maxCombo;
+      finalLevelElement.textContent = level;
+      endHighScoreElement.textContent = highScore;
+
+      setTimeout(() => {
+        endScreen.classList.add('active');
+      }, 1500);
+    }
+
+    // 暂停游戏
+    function pauseGame() {
+      if (!isPlaying || isPaused) return;
+
+      isPaused = true;
+      // 暂停时保存计时器状态，恢复时重新计时
+      judgmentTimers.forEach((timerId, row) => {
+        clearTimeout(timerId);
+        // 标记为暂停状态（简化处理，实际可计算剩余时间）
+        judgmentTimers.set(row, { paused: true });
+      });
+
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+      pauseScreen.classList.add('active');
+      pauseBtn.style.display = 'none';
+    }
+
+    // 恢复游戏
+    function resumeGame() {
+      if (!isPlaying || !isPaused) return;
+
+      isPaused = false;
+      // 恢复所有判定计时器
+      judgmentTimers.forEach((data, row) => {
+        if (data.paused) {
+          const timerId = setTimeout(() => {
+            handleBlockMissed(row);
+          }, JUDGMENT_DELAY);
+          judgmentTimers.set(row, timerId);
+        }
+      });
+
+      pauseScreen.classList.remove('active');
+      pauseBtn.style.display = 'block';
+      lastUpdateTime = performance.now();
+      animationFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    // 检查关卡提升
+    function checkLevelUp() {
+      const requiredScore = level * levelStep;
+      if (score >= requiredScore) {
+        level++;
+        levelElement.textContent = level;
+        pixelsPerSecond += accelerationFactor;
+
+        if (canShowLevelUp()) {
+          showLevelUpNotification();
+        } else {
+          pendingLevelUp = true;
+        }
+      }
+    }
+
+    // 显示关卡提升通知
+    function showLevelUpNotification() {
+      currentLevelElement.textContent = level;
+      levelUpNotification.classList.add('show');
+      sound.playEffect('levelUp');
+
+      // 短暂显示后隐藏
+      setTimeout(() => {
+        levelUpNotification.classList.remove('show');
+      }, 500);
+    }
+
+    // 处理连击
+    function handleCombo() {
+      combo++;
+      if (combo > maxCombo) {
+        maxCombo = combo;
+      }
+      comboElement.textContent = combo;
+
+      if (combo >= 5 && combo % 5 === 0) {
+        const bonus = Math.floor(combo / 5);
+        score += bonus;
+        scoreElement.textContent = score;
+
+        comboEffect.textContent = `+${bonus} 连击`;
+        comboEffect.classList.add('show');
+        setTimeout(() => {
+          comboEffect.classList.remove('show');
+        }, 500);
+
+        sound.playEffect('combo');
+      }
+    }
+
+    // 创建一行方块（添加唯一标识，用于计时器跟踪）
+    function createRow() {
+      if (!isPlaying || isPaused) return;
+
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.dataset.createTime = performance.now();
+      row.dataset.y = -BLOCK_HEIGHT;
+      row.dataset.rowId = `row_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`; // 唯一标识
+      row.style.transform = `translateY(-${BLOCK_HEIGHT}px)`;
+
+      // 随机一个位置为深色方块
+      const whiteIndex = Math.floor(Math.random() * BLOCKS_PER_ROW);
+
+      for (let i = 0; i < BLOCKS_PER_ROW; i++) {
+        const block = document.createElement('div');
+        block.className = 'block';
+        block.dataset.index = i;
+        block.dataset.rowId = row.dataset.rowId;
+
+        if (i === whiteIndex) {
+          block.classList.add('white');
+          block.addEventListener('click', () => {
+            handleWhiteBlockClick(block, i, row);
+          });
+        } else {
+          block.addEventListener('click', () => handleBlackAreaClick());
+        }
+        row.appendChild(block);
+      }
+
+      gameContainer.insertBefore(row, gameContainer.firstChild);
+    }
+
+    // 深色方块点击处理
+    function handleWhiteBlockClick(block, index, row) {
+      if (!isPlaying || isPaused) return;
+
+      if (block.classList.contains('clicked')) return;
+
+      sound.playNote(index);
+      block.classList.remove('white');
+      block.classList.add('clicked');
+
+      score++;
+      scoreElement.textContent = score;
+      handleCombo();
+      checkLevelUp();
+
+      // 方块点击后，添加淡出效果（模拟消失）
+      setTimeout(() => {
+        if (row.parentNode) {
+          row.classList.add('offscreen');
+          sound.playEffect('blockDisappear');
+          // 延迟移除行，确保视觉效果完成
+          setTimeout(() => {
+            if (row.parentNode) row.remove();
+          }, 100);
+        }
+      }, 50);
+    }
+
+    // 浅色区域点击处理
+    function handleBlackAreaClick() {
+      if (isPlaying && !isPaused) {
+        combo = 0;
+        comboElement.textContent = '0';
+        endGame("点击了浅色区域");
+      }
+    }
+
+    // 新增：统一处理方块错过逻辑（延迟判定）
+    function handleBlockMissed(row) {
+      // 检查行是否已被移除
+      if (!document.body.contains(row)) {
+        if (judgmentTimers.has(row)) judgmentTimers.delete(row);
+        return;
+      }
+
+      const whiteBlock = row.querySelector('.white');
+      if (whiteBlock && !whiteBlock.classList.contains('clicked')) {
+        // 1. 先添加视觉消失效果（淡出+标记错过）
+        row.classList.add('offscreen');
+        whiteBlock.classList.add('missed');
+        sound.playEffect('blockDisappear');
+
+        // 2. 延迟判定，确保视觉效果完成
+        setTimeout(() => {
+          combo = 0;
+          comboElement.textContent = '0';
+          endGame("错过了深色方块");
+        }, JUDGMENT_DELAY);
+      }
+
+      // 移除计时器记录
+      if (judgmentTimers.has(row)) judgmentTimers.delete(row);
+
+      // 延迟移除行，避免视觉闪烁
+      setTimeout(() => {
+        if (document.body.contains(row)) row.remove();
+      }, 300);
+    }
+
+    // 优化：动态死亡边缘系数从0.15增至0.3，高速时判定区域更大
+    function getDynamicDeathMargin() {
+      return BASE_DEATH_MARGIN + (pixelsPerSecond - selectedDifficulty.speed) * 0.3;
+    }
+
+    // 优化：连续碰撞检测精度，确保方块完全超出死亡线才判定
+    function checkMissedDuringMovement(oldY, newY, blockHeight, containerHeight, deathMargin) {
+      const deathLine = containerHeight + deathMargin;
+      const oldTop = oldY;
+      const newTop = newY;
+      const blockFullHeight = blockHeight;
+
+      // 严格判定：只有当方块顶部完全超过死亡线，且移动距离足够（避免帧跳误判）
+      return (oldTop <= deathLine && newTop > deathLine) &&
+        (newTop - oldTop >= blockFullHeight * 0.2); // 确保移动了方块20%高度才判定
+    }
+
+    // 移动方块 - 核心优化：视觉与判定同步
+    function moveBlocks(deltaTime) {
+      const rows = gameContainer.querySelectorAll('.row:not(.offscreen)'); // 排除已判定的行
+      const deathMargin = getDynamicDeathMargin();
+
+      if (rows.length > 0) {
+        const currentTime = performance.now();
+
+        // 批量处理DOM更新，减少回流
+        requestAnimationFrame(() => {
+          rows.forEach(row => {
+            const createTime = parseFloat(row.dataset.createTime);
+            const timeElapsed = (currentTime - createTime) / 1000;
+
+            // 记录旧位置用于连续碰撞检测
+            const oldY = parseFloat(row.dataset.y) || 0;
+
+            // 计算新位置
+            const newY = (timeElapsed * pixelsPerSecond) - BLOCK_HEIGHT;
+
+            // 1. 检查是否在移动过程中完全穿过死亡线
+            const missedDuringMovement = checkMissedDuringMovement(
+              oldY, newY, BLOCK_HEIGHT, containerHeight, deathMargin
+            );
+
+            // 2. 检查是否已完全超出屏幕（视觉消失）
+            const deathLine = containerHeight + deathMargin;
+            const blockTop = newY;
+            const isVisuallyDisappeared = blockTop > deathLine;
+
+            // 3. 处理判定逻辑（避免重复判定）
+            if ((missedDuringMovement || isVisuallyDisappeared) && !judgmentTimers.has(row)) {
+              // 设置判定计时器，延迟触发错过逻辑
+              const timerId = setTimeout(() => {
+                handleBlockMissed(row);
+              }, JUDGMENT_DELAY);
+
+              // 缓存计时器，用于后续清除（点击成功/暂停）
+              judgmentTimers.set(row, timerId);
+            }
+
+            // 4. 更新位置（硬件加速）
+            row.dataset.y = newY;
+            row.style.transform = `translateY(${newY}px)`;
+          });
+        });
+      }
+    }
+
+    // 移动端控制
+    mobileBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!isPlaying || isPaused) return;
+
+        const now = performance.now();
+        if (now - lastInputTime < INPUT_DELAY) return;
+        lastInputTime = now;
+
+        const index = parseInt(btn.dataset.index);
+        handleKeyInput(index);
+      });
+    });
+
+    // 键盘控制
+    document.addEventListener('keydown', (e) => {
+      if (!keyStates[e.code]) {
+        keyStates[e.code] = true;
+
+        if (isPlaying && !isPaused) {
+          if (keyInputBuffer.length < MAX_BUFFER_SIZE) {
+            keyInputBuffer.push(e.code);
+          }
+        } else if (e.code === 'Space' && !isPlaying) {
+          if (startScreen.classList.contains('active')) {
+            startGame();
+          }
+        }
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      keyStates[e.code] = false;
+    });
+
+    // 事件监听
+    startBtn.addEventListener('click', startGame);
+    restartBtn.addEventListener('click', () => {
+      endScreen.classList.remove('active');
+      clearAllJudgmentTimers();
+      setTimeout(startGame, 300);
+    });
+    pauseRestartBtn.addEventListener('click', () => {
+      pauseScreen.classList.remove('active');
+      clearAllJudgmentTimers();
+      setTimeout(startGame, 300);
+    });
+    pauseBtn.addEventListener('click', pauseGame);
+    resumeBtn.addEventListener('click', resumeGame);
+
+    // 音效开关
+    soundBtn.addEventListener('click', () => {
+      const muted = sound.toggleMute();
+      if (muted) {
+        soundBtn.classList.add('muted');
+      } else {
+        soundBtn.classList.remove('muted');
+      }
+    });
+
+    // 窗口失去焦点时暂停游戏
+    window.addEventListener('blur', () => {
+      if (isPlaying && !isPaused) {
+        pauseGame();
+      }
+    });
+
+    // 初始化视觉辅助线位置
+    window.addEventListener('load', () => {
+      if (visualGuideElement) {
+        visualGuideElement.style.bottom = '0';
+      }
+    });
+  </script>
+</body>
+
+</html>

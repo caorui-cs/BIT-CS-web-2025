@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>剧情游戏 - 存档系统</title>
+    <!-- 外部资源引入 -->
+    <script src="../pages/patch.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../pages/control.js"></script>
+    <link rel="stylesheet" href="../self-intro/font/iconfont.css">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- Tailwind 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px) scale(1.02);
+                box-shadow: 0 15px 30px -8px rgba(0, 0, 0, 0.5);
+            }
+            .nav-link {
+                position: relative;
+            }
+            .nav-link::after {
+                content: '';
+                position: absolute;
+                width: 0;
+                height: 2px;
+                bottom: -2px;
+                left: 0;
+                background-color: #FF8AA2;
+                transition: width 0.3s ease;
+            }
+            .nav-link:hover::after {
+                width: 100%;
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in;
+            }
+            @keyframes fadeIn {
+                from {opacity: 0; transform: translateY(10px);}
+                to {opacity: 1; transform: translateY(0);}
+            }
+            .selected-slot {
+                border: 2px solid #FF8AA2 !important;
+                transform: scale(1.03);
+                box-shadow: 0 0 15px rgba(255, 138, 162, 0.4);
+            }
+            .save-overlay {
+                background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.9) 100%);
+            }
+            .tab-active {
+                border-bottom: 2px solid #FF8AA2;
+                color: #FF8AA2;
+                font-weight: 600;
+            }
+            .aspect-16-9 {
+                aspect-ratio: 16 / 9;
+            }
+            .unplayed-save {
+                filter: brightness(0.25) saturate(0.4) grayscale(0.7);
+                transition: all 0.5s ease;
+            }
+            .played-save {
+                filter: brightness(1.3) saturate(1.2);
+                transition: all 0.5s ease;
+            }
+            .unplayed-save:hover {
+                filter: brightness(0.4) saturate(0.6) grayscale(0.4);
+            }
+            .card-corner {
+                position: absolute;
+                width: 24px;
+                height: 24px;
+                border-style: solid;
+                border-width: 2px;
+                pointer-events: none;
+            }
+            .card-corner-tl {
+                top: 4px;
+                left: 4px;
+                border-color: transparent transparent rgba(255,255,255,0.2) transparent;
+                border-radius: 0 0 4px 0;
+            }
+            .card-corner-br {
+                bottom: 4px;
+                right: 4px;
+                border-color: rgba(255,255,255,0.2) transparent transparent transparent;
+                border-radius: 4px 0 0 0;
+            }
+            .bg-fallback {
+                background-color: #2D3748;
+                background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.2'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            }
+            .save-card-inner {
+                isolation: isolate;
+            }
+            .save-info-line {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+    </style>
+    
+    <!-- Tailwind 主题配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        accent: '#FF8AA2',
+                        dark: '#1A1A2E',
+                        light: '#F7F7F9',
+                        freeSave: '#4ADE80'
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-dark text-light min-h-screen overflow-x-hidden">
+    <!-- 背景层（存档页面自身背景） -->
+    <div class="fixed inset-0 z-0">
+        <img src="../images/忘川岸边.jpg" alt="游戏主背景" 
+             class="w-full h-full object-cover opacity-40">
+        <div class="absolute inset-0 bg-gradient-to-b from-dark/80 via-dark/70 to-dark/95"></div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="relative z-10 container mx-auto px-4 py-6 max-w-7xl">
+        <!-- 导航栏 -->
+        <nav class="mb-6 pt-4">
+            <ul class="flex flex-wrap gap-3 md:gap-6 text-light text-base md:text-lg">
+                <li>
+                    <span class="iconfont icon-home"></span>&nbsp;&nbsp;
+                    <a href="../menu/menu.html" class="nav-link hover:text-accent transition-colors" id="home-link">主页</a>
+                </li>
+                <li>
+                    <button onclick="goBackToGame()" class="nav-link hover:text-accent transition-colors">返回游戏</button>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- 标题区 -->
+        <div class="text-center mb-8 fade-in">
+            <h1 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-light text-shadow">游戏存档</h1>
+            <p class="text-gray-300 mt-2 max-w-2xl mx-auto">自由存档记录游戏进度，情景存档展示已探索场景</p>
+        </div>
+
+        <!-- 标签切换 -->
+        <div class="flex justify-center mb-8">
+            <div class="inline-flex bg-dark/60 rounded-lg p-1 border border-white/10 shadow-lg">
+                <button id="free-saves-tab" class="tab-btn tab-active px-8 py-3 rounded-md transition-all text-base" data-tab="free">
+                    <i class="fa fa-pencil mr-2"></i>自由存档
+                </button>
+                <button id="story-saves-tab" class="tab-btn px-8 py-3 rounded-md transition-all text-base" data-tab="story">
+                    <i class="fa fa-book mr-2"></i>情景存档
+                </button>
+            </div>
+        </div>
+
+        <!-- 自由存档操作区 -->
+        <div id="free-save-controls" class="mb-8 text-center">
+            <button id="new-free-save-btn" class="bg-freeSave/80 hover:bg-freeSave text-dark px-8 py-3 rounded-lg transition-all flex items-center gap-2 shadow-lg mx-auto transform hover:scale-105">
+                <i class="fa fa-plus-circle"></i> 新建自由存档
+            </button>
+        </div>
+
+        <!-- 存档容器 -->
+        <div id="saves-container">
+            <!-- 情景存档容器（默认隐藏） -->
+            <div id="story-saves-container" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8 pb-24">
+            </div>
+
+            <!-- 自由存档容器（默认显示） -->
+            <div id="free-saves-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8 pb-24">
+            </div>
+        </div>
+
+        <!-- 底部操作按钮 -->
+        <div id="action-buttons" class="fixed bottom-6 left-0 right-0 flex justify-center gap-6 z-20 px-4">
+            <button id="clear-all-btn" class="bg-red-600/80 hover:bg-red-500 text-white px-6 py-3 rounded-lg transition-all flex items-center gap-2 shadow-lg transform hover:scale-105">
+                <i class="fa fa-exclamation-triangle"></i> 清空全部
+            </button>
+        </div>
+    </div>
+
+    <!-- 核心脚本 -->
+    <script>
+        // 1. 全局配置与状态
+        const presetStorySavePoints = [
+            { id: 1, name: "车厢", storyBackground: "../images/车厢.jpg" },
+            { id: 2, name: "月台", storyBackground: "../images/月台、封面.jpg" },
+            { id: 3, name: "洗手台", storyBackground: "../images/洗手间.jpg" },
+            { id: 4, name: "车窗", storyBackground: "../images/车窗日景.jpg" },
+            { id: 5, name: "车窗夜景", storyBackground: "../images/车窗夜景.jpg" },
+            { id: 6, name: "小桌", storyBackground: "../images/小桌日景.jpg" },
+            { id: 7, name: "村落", storyBackground: "../images/村落.jpg" },
+            { id: 8, name: "忘川", storyBackground: "../images/忘川.jpg" },
+            { id: 9, name: "土路", storyBackground: "../images/土路.jpg" },
+            { id: 10, name: "乌乡", storyBackground: "../images/乌乡街景.jpg" },
+            { id: 11, name: "房间", storyBackground: "../images/房间日景.jpg" },
+            { id: 12, name: "房间夜景", storyBackground: "../images/房间夜景.jpg" },
+            { id: 13, name: "小卖部", storyBackground: "../images/小卖部.jpg" },
+            { id: 14, name: "忘川夜景", storyBackground: "../images/忘川夜景.jpg" },
+            { id: 15, name: "她的房间", storyBackground: "../images/她的房间.jpg" },
+            { id: 16, name: "忘川岸边", storyBackground: "../images/忘川岸边.jpg" }
+        ];
+        let currentTab = "free"; // 当前激活的标签（free/story）
+        let selectedSlotId = null; // 选中的存档ID
+        let selectedSlotType = null; // 选中的存档类型（free/story）
+        let isGeneratingSaves = false; // 防止重复生成存档的锁
+        const FREE_SAVE_DEFAULT_BACKGROUND = "../images/忘川岸边.jpg"; // 自由存档默认背景
+        const BACKGROUND_FALLBACK = "data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.2'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"; // 背景加载失败时的备用图
+
+
+        // 2. 游戏时间计算工具函数
+        /**
+         * 初始化游戏开始时间（首次游戏时调用）
+         */
+        function initGameStartTime() {
+            if (!localStorage.getItem('gameStartTime')) {
+                localStorage.setItem('gameStartTime', new Date().toISOString());
+            }
+        }
+
+        /**
+         * 计算总游戏时间（从首次开始到现在）
+         * @returns {string} 格式化的时间字符串（时:分:秒）
+         */
+        function getTotalGameTime() {
+            initGameStartTime();
+            
+            const startTime = new Date(localStorage.getItem('gameStartTime'));
+            const currentTime = new Date();
+            const totalSeconds = Math.floor((currentTime - startTime) / 1000);
+            
+            // 格式化时间
+            const hours = Math.floor(totalSeconds / 3600).toString().padStart(2, '0');
+            const minutes = Math.floor((totalSeconds % 3600) / 60).toString().padStart(2, '0');
+            const seconds = (totalSeconds % 60).toString().padStart(2, '0');
+            
+            return `${hours}:${minutes}:${seconds}`;
+        }
+
+        /**
+         * 格式化存档时间（用于存档显示）
+         * @param {string} isoString - ISO格式的时间字符串
+         * @returns {string} 格式化的日期时间
+         */
+        function formatSaveDateTime(isoString) {
+            const date = new Date(isoString);
+            return `${date.getFullYear()}-${(date.getMonth()+1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+
+        // 3. 好感度获取函数（增强版，确保能正确获取好感度）
+        /**
+         * 获取当前好感度值，增加多重获取方式确保准确性
+         * @returns {number} 当前好感度值
+         */
+        function getCurrentFavorability() {
+            let favor = 0;
+            
+            // 方式1: 尝试通过全局函数获取
+            if (window.getFavor && typeof window.getFavor === 'function') {
+                try {
+                    favor = window.getFavor();
+                    // 验证是否为有效数字
+                    if (typeof favor === 'number' && !isNaN(favor) && favor >= 0) {
+                        return Math.round(favor);
+                    }
+                } catch (e) {
+                    console.warn("通过window.getFavor()获取好感度失败:", e);
+                }
+            }
+            
+            // 方式2: 尝试从localStorage直接获取
+            try {
+                const storedFavor = localStorage.getItem('favor');
+                if (storedFavor !== null) {
+                    // 尝试解析为数字
+                    const parsedFavor = parseInt(storedFavor, 10);
+                    if (!isNaN(parsedFavor) && parsedFavor >= 0) {
+                        return parsedFavor;
+                    }
+                }
+            } catch (e) {
+                console.warn("从localStorage获取好感度失败:", e);
+            }
+            
+            // 方式3: 尝试从游戏状态中获取
+            try {
+                const gameState = localStorage.getItem('gameState');
+                if (gameState) {
+                    const parsedState = JSON.parse(gameState);
+                    if (parsedState.favor !== undefined && typeof parsedState.favor === 'number' && parsedState.favor >= 0) {
+                        return Math.round(parsedState.favor);
+                    }
+                }
+            } catch (e) {
+                console.warn("从游戏状态获取好感度失败:", e);
+            }
+            
+            // 如果所有方式都失败，返回0并提示
+            console.warn("无法获取好感度数据，将使用默认值0");
+            return 0;
+        }
+
+
+        // 4. 背景图片处理工具函数
+        /**
+         * 验证图片URL是否有效
+         * @param {string} url - 图片URL
+         * @returns {Promise<boolean>} 是否有效的图片URL
+         */
+        function isValidImageUrl(url) {
+            return new Promise((resolve) => {
+                if (!url) {
+                    resolve(false);
+                    return;
+                }
+                
+                const img = new Image();
+                img.onload = () => resolve(true);
+                img.onerror = () => resolve(false);
+                img.src = url;
+            });
+        }
+
+        /**
+         * 获取安全的背景图片URL（处理无效URL）
+         * @param {string} url - 原始图片URL
+         * @param {string} fallback - 备用图片URL
+         * @returns {Promise<string>} 安全的图片URL
+         */
+        async function getSafeBackgroundUrl(url, fallback) {
+            const isValid = await isValidImageUrl(url);
+            return isValid ? url : (fallback || BACKGROUND_FALLBACK);
+        }
+
+        /**
+         * 确保游戏背景图片被正确记录
+         */
+        function ensureBackgroundIsRecorded() {
+            // 检查是否已记录背景图片
+            if (!localStorage.getItem('WCHbackgroundIMG')) {
+                // 如果没有记录，尝试从当前剧情点匹配
+                const currentInfo = getCurrentStoryInfo();
+                localStorage.setItem('WCHbackgroundIMG', currentInfo.background);
+                console.log('已自动记录当前背景图片:', currentInfo.background);
+            }
+        }
+
+
+        // 5. 基础工具函数
+        /**
+         * 获取当前游戏状态（剧情点、点击数、位置）
+         * @returns {Object} 游戏状态对象
+         */
+        function getCurrentStoryInfo() {
+            const storedStoryPointId = localStorage.getItem('storyPointId');
+            const storedClickCount = localStorage.getItem('nowclick');
+            const storedLocation = localStorage.getItem('currentLocation');
+            const currentBackground = localStorage.getItem('WCHbackgroundIMG');
+
+            const pageId = storedStoryPointId ? parseInt(storedStoryPointId) : 1;
+            const clickCount = storedClickCount ? parseInt(storedClickCount) : 0;
+            const matchedSavePoint = presetStorySavePoints.find(p => p.id === pageId);
+            
+            // 确定当前背景图片（多重保障）
+            let background = currentBackground;
+            if (!background && matchedSavePoint) {
+                background = matchedSavePoint.storyBackground;
+            }
+            if (!background) {
+                background = FREE_SAVE_DEFAULT_BACKGROUND;
+            }
+
+            const location = storedLocation || (matchedSavePoint ? matchedSavePoint.name : "未知位置");
+
+            return { 
+                pageId, 
+                location, 
+                clickCount,
+                background: background
+            };
+        }
+
+        /**
+         * 显示通知提示
+         * @param {string} message - 通知内容
+         */
+        function showNotification(message) {
+            // 移除现有通知
+            let notification = document.querySelector('.notification');
+            if (notification) notification.remove();
+
+            // 创建新通知
+            notification = document.createElement('div');
+            notification.className = 'notification fixed top-6 left-1/2 transform -translate-x-1/2 bg-dark/90 text-light px-5 py-3 rounded-lg shadow-lg opacity-0 transition-all duration-300 z-50';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            // 显示与自动移除
+            setTimeout(() => {
+                notification.style.opacity = '1';
+                notification.style.transform = 'translate(-50%, 0)';
+            }, 10);
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translate(-50%, -20px)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+
+        // 6. 核心功能函数
+        /**
+         * 返回游戏页面
+         */
+        function goBackToGame() {
+            if (window.history && window.history.length > 1) {
+                showNotification('返回游戏...');
+                setTimeout(() => window.history.back(), 300);
+                return;
+            }
+
+            const lastGameUrl = localStorage.getItem('lastGameUrl');
+            if (lastGameUrl && (lastGameUrl.includes('/pages/') || lastGameUrl.includes('/game1/') || lastGameUrl.includes('w1.') || lastGameUrl.includes('game'))) {
+                showNotification('返回游戏...');
+                if (typeof PageTransitions !== 'undefined' && typeof PageTransitions.navigateTo === 'function') {
+                    PageTransitions.navigateTo(lastGameUrl);
+                } else {
+                    setTimeout(() => window.location.href = lastGameUrl, 300);
+                }
+                return;
+            }
+
+            showNotification('返回游戏首页...');
+            setTimeout(() => window.location.href = '../pages/page1/w1.0.html', 300);
+        }
+
+        /**
+         * 前往主页
+         * @param {Event} event - 点击事件
+         */
+        function goToHomePage(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            showNotification('前往主页...');
+            const homeUrl = '../menu/menu.html';
+            if (typeof PageTransitions !== 'undefined' && typeof PageTransitions.navigateTo === 'function') {
+                PageTransitions.navigateTo(homeUrl);
+            } else {
+                setTimeout(() => window.location.href = homeUrl, 500);
+            }
+        }
+
+
+        // 7. 存档数据管理
+        /**
+         * 加载情景存档数据
+         * @returns {Object} 情景存档对象
+         */
+        function loadStorySaves() {
+            const savedGames = {};
+            try {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key.startsWith('storySave-')) {
+                        const slotId = parseInt(key.split('-')[1]);
+                        savedGames[slotId] = JSON.parse(localStorage.getItem(key));
+                    }
+                }
+            } catch (error) {
+                console.error("加载情景存档失败:", error);
+                showNotification("加载情景存档时发生错误");
+            }
+            return savedGames;
+        }
+
+        /**
+         * 加载自由存档数据
+         * @returns {Object} 自由存档对象
+         */
+        function loadFreeSaves() {
+            const savedGames = {};
+            try {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key.startsWith('freeSave-')) {
+                        const slotId = key.split('-')[1];
+                        savedGames[slotId] = JSON.parse(localStorage.getItem(key));
+                    }
+                }
+            } catch (error) {
+                console.error("加载自由存档失败:", error);
+                showNotification("加载自由存档时发生错误");
+            }
+            return savedGames;
+        }
+
+        /**
+         * 创建新自由存档（修复好感度获取问题）
+         */
+        async function createNewFreeSave() {
+            // 防止重复点击导致的重复存档
+            const btn = document.getElementById('new-free-save-btn');
+            if (btn.disabled) return;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 创建中...';
+
+            try {
+                // 确保背景图片已记录
+                ensureBackgroundIsRecorded();
+                
+                // 获取当前游戏状态
+                const currentInfo = getCurrentStoryInfo();
+                // 修复：使用增强版好感度获取函数
+                const currentFavor = getCurrentFavorability();
+                const totalGameTime = getTotalGameTime();
+                
+                // 验证背景图片有效性
+                const validBackground = await getSafeBackgroundUrl(
+                    currentInfo.background, 
+                    FREE_SAVE_DEFAULT_BACKGROUND
+                );
+                
+                // 获取存档名称
+                const saveName = prompt("请输入自由存档名称:", `存档 ${new Date().toLocaleString()}`);
+                if (!saveName || saveName.trim() === "") {
+                    showNotification("存档名称不能为空");
+                    return;
+                }
+
+                // 生成存档数据（包含游戏时间和当前背景）
+                const saveId = Date.now().toString();
+                const saveData = {
+                    id: saveId,
+                    name: saveName.trim(),
+                    timestamp: new Date().toISOString(),
+                    totalPlayTime: totalGameTime, // 总游戏时间
+                    favor: currentFavor,         // 累积好感度（已修复）
+                    storyPointId: currentInfo.pageId,
+                    clickCount: currentInfo.clickCount,
+                    background: validBackground, // 已验证的背景图片
+                    location: currentInfo.location
+                };
+
+                // 调试信息：显示当前获取的好感度值
+                console.log(`创建存档 "${saveData.name}"，当前好感度: ${currentFavor}`);
+
+                // 保存到本地存储
+                localStorage.setItem(`freeSave-${saveId}`, JSON.stringify(saveData));
+                showNotification(`已创建存档: ${saveData.name} (好感度: ${currentFavor})`);
+
+                // 刷新自由存档列表并选中新存档
+                if (currentTab === "free") {
+                    await generateFreeSaveSlots();
+                    selectSlot("free", saveId);
+                }
+            } catch (error) {
+                console.error("创建自由存档失败:", error);
+                showNotification("创建存档时发生错误");
+            } finally {
+                // 恢复按钮状态
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa fa-plus-circle"></i> 新建自由存档';
+            }
+        }
+
+        /**
+         * 加载指定存档
+         * @param {string} slotType - 存档类型（free/story）
+         * @param {string|number} slotId - 存档ID
+         */
+        function loadGame(slotType, slotId) {
+            try {
+                const saveKey = `${slotType}Save-${slotId}`;
+                const saveDataStr = localStorage.getItem(saveKey);
+                
+                if (!saveDataStr) {
+                    showNotification("未找到存档数据");
+                    return;
+                }
+                const saveData = JSON.parse(saveDataStr);
+
+                let saveName = "";
+                let targetUrl = "";
+                if (slotType === "story") {
+                    const savePoint = presetStorySavePoints.find(p => p.id === parseInt(slotId));
+                    if (!savePoint) {
+                        showNotification("未找到对应游戏场景");
+                        return;
+                    }
+                    saveName = savePoint.name;
+                    targetUrl = `../pages/page1/w${slotId}.0.html`;
+                } else if (slotType === "free") {
+                    saveName = saveData.name || "自由存档";
+                    targetUrl = `../pages/page1/w${saveData.storyPointId}.0.html`;
+                    
+                    // 加载时同步背景图片信息
+                    if (saveData.background) {
+                        localStorage.setItem('WCHbackgroundIMG', saveData.background);
+                    }
+                    
+                    // 加载时同步好感度信息到游戏
+                    if (saveData.favor !== undefined) {
+                        try {
+                            // 尝试直接设置好感度
+                            if (window.setFavor && typeof window.setFavor === 'function') {
+                                window.setFavor(saveData.favor);
+                            } else {
+                                // 保存到localStorage供游戏读取
+                                localStorage.setItem('favor', saveData.favor.toString());
+                                console.log(`已加载存档好感度: ${saveData.favor}`);
+                            }
+                        } catch (e) {
+                            console.warn("设置存档好感度失败:", e);
+                        }
+                    }
+                }
+
+                if (!targetUrl) {
+                    showNotification("无法确定游戏页面路径");
+                    return;
+                }
+
+                // 保存待加载的存档数据
+                if (slotType === "story") {
+                    localStorage.setItem('pendingStoryLoad', JSON.stringify({
+                        storyPointId: parseInt(slotId),
+                        clickCount: saveData.clickCount || 0,
+                        favor: saveData.favor || 0
+                    }));
+                } else {
+                    localStorage.setItem('pendingFreeLoad', JSON.stringify(saveData));
+                }
+
+                localStorage.setItem('lastGameUrl', targetUrl);
+                showNotification(`正在加载 ${saveName}...`);
+                if (typeof PageTransitions !== 'undefined' && typeof PageTransitions.navigateTo === 'function') {
+                    PageTransitions.navigateTo(targetUrl);
+                } else {
+                    setTimeout(() => window.location.href = targetUrl, 800);
+                }
+            } catch (error) {
+                console.error("加载存档失败:", error);
+                showNotification(`加载失败：${error.message}`);
+            }
+        }
+
+        /**
+         * 删除指定存档
+         */
+        function deleteSave(slotType, slotId, saveName) {
+            if (!confirm(`确定删除 "${saveName}"？此操作不可恢复！`)) {
+                return;
+            }
+
+            try {
+                const saveKey = `${slotType}Save-${slotId}`;
+                localStorage.removeItem(saveKey);
+
+                if (!localStorage.getItem(saveKey)) {
+                    showNotification(`已删除存档: ${saveName}`);
+                    selectedSlotId = null;
+                    selectedSlotType = null;
+                    if (slotType === "story") {
+                        generateStorySaveSlots();
+                    } else {
+                        generateFreeSaveSlots();
+                    }
+                } else {
+                    showNotification("删除存档失败，请重试");
+                }
+            } catch (error) {
+                console.error("删除存档失败:", error);
+                showNotification("删除存档时发生错误");
+            }
+        }
+
+        /**
+         * 清空所有自由存档
+         */
+        function clearAllSaves() {
+            const freeSaves = loadFreeSaves();
+            const saveCount = Object.keys(freeSaves).length;
+
+            if (saveCount === 0) {
+                showNotification("没有可清空的自由存档");
+                return;
+            }
+
+            if (!confirm(`确定清空所有 ${saveCount} 个自由存档？此操作不可恢复！`)) {
+                return;
+            }
+
+            try {
+                let deletedCount = 0;
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key.startsWith('freeSave-')) {
+                        localStorage.removeItem(key);
+                        deletedCount++;
+                    }
+                }
+
+                showNotification(`已清空 ${deletedCount} 个自由存档`);
+                selectedSlotId = null;
+                selectedSlotType = null;
+                generateFreeSaveSlots();
+            } catch (error) {
+                console.error("清空存档失败:", error);
+                showNotification("清空存档时发生错误");
+            }
+        }
+
+
+        // 8. 界面渲染函数
+        /**
+         * 生成情景存档卡片列表
+         */
+        function generateStorySaveSlots() {
+            if (isGeneratingSaves) return;
+            isGeneratingSaves = true;
+            
+            const container = document.getElementById('story-saves-container');
+            if (!container) {
+                isGeneratingSaves = false;
+                return;
+            }
+
+            const savedGames = loadStorySaves();
+            container.innerHTML = ''; // 清空容器，防止重复
+
+            presetStorySavePoints.forEach((savePoint, index) => {
+                const isExplored = !!savedGames[savePoint.id];
+                const saveData = savedGames[savePoint.id] || {};
+                const isSelected = selectedSlotId === savePoint.id && selectedSlotType === "story";
+
+                let extraInfo = '';
+                if (isExplored && saveData.timestamp) {
+                    const saveDate = new Date(saveData.timestamp);
+                    const formattedDate = `${saveDate.getFullYear()}-${(saveDate.getMonth()+1).toString().padStart(2, '0')}-${saveDate.getDate().toString().padStart(2, '0')}`;
+                    // 使用增强的好感度显示
+                    const favorValue = saveData.favor !== undefined ? saveData.favor : 0;
+                    extraInfo = `
+                        <div class="text-sm text-gray-200 text-center space-y-1 mt-1">
+                            <p>最后探索: ${formattedDate}</p>
+                        </div>
+                    `;
+                }
+
+                const card = document.createElement('div');
+                card.className = `save-slot card-hover rounded-xl overflow-hidden shadow-xl bg-dark/40 border border-white/10 fade-in flex flex-col ${isSelected ? 'selected-slot' : ''}`;
+                card.dataset.slotId = savePoint.id;
+                card.dataset.slotType = "story";
+                card.style.animationDelay = `${(index % 8) * 50}ms`;
+                card.innerHTML = `
+                    <div class="relative flex-grow bg-fallback save-card-inner">
+                        <img src="${savePoint.storyBackground}" alt="${savePoint.name}" 
+                             class="w-full h-full aspect-16-9 object-cover ${isExplored ? 'played-save' : 'unplayed-save'}"
+                             onError="this.src='${BACKGROUND_FALLBACK}'; this.classList.add('opacity-70')">
+                        <div class="absolute inset-0 save-overlay"></div>
+                        
+                        <div class="card-corner card-corner-tl"></div>
+                        <div class="card-corner card-corner-br"></div>
+                        
+                        <div class="absolute top-3 right-3 text-xs py-1 px-2 rounded shadow-md font-medium
+                                    ${isExplored ? 'bg-accent/90 text-dark' : 'bg-gray-700/70 text-gray-300'}">
+                            <i class="${isExplored ? 'fa fa-star' : 'fa fa-lock'} mr-1"></i>
+                            ${isExplored ? '已探索' : '未探索'}
+                        </div>
+                        
+                        <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-dark/90 to-transparent">
+                            <h3 class="text-xl font-bold text-light text-shadow text-center">${savePoint.name}</h3>
+                            ${extraInfo}
+                        </div>
+                        
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                            <button class="load-btn bg-blue-500/90 hover:bg-blue-500 text-white px-6 py-3 rounded-full transition-all text-sm transform hover:scale-110
+                                        ${!isExplored ? 'opacity-50 cursor-not-allowed' : ''}"
+                                    ${!isExplored ? 'disabled' : ''}>
+                                <i class="fa fa-play mr-1"></i> ${isExplored ? '加载存档' : '未探索'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+
+                const loadBtn = card.querySelector('.load-btn');
+                if (loadBtn && isExplored) {
+                    loadBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        loadGame("story", savePoint.id);
+                    });
+                }
+
+                card.addEventListener('click', () => {
+                    if (isExplored) selectSlot("story", savePoint.id);
+                });
+            });
+
+            isGeneratingSaves = false;
+            updateClearButtonState();
+        }
+
+        /**
+         * 生成自由存档卡片列表
+         */
+        async function generateFreeSaveSlots() {
+            if (isGeneratingSaves) return;
+            isGeneratingSaves = true;
+            
+            const container = document.getElementById('free-saves-container');
+            if (!container) {
+                isGeneratingSaves = false;
+                return;
+            }
+
+            const savedGames = loadFreeSaves();
+            const saveIds = Object.keys(savedGames).sort((a, b) => new Date(savedGames[b].timestamp) - new Date(savedGames[a].timestamp));
+
+            // 清空容器，防止重复生成
+            container.innerHTML = '';
+
+            if (saveIds.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-16">
+                        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-white/10 mb-5">
+                            <i class="fa fa-pencil text-3xl text-gray-400"></i>
+                        </div>
+                        <h3 class="text-xl text-gray-300">暂无自由存档</h3>
+                        <p class="text-gray-400 mt-3 max-w-md mx-auto">点击"新建自由存档"按钮创建你的第一个自由存档</p>
+                    </div>
+                `;
+                isGeneratingSaves = false;
+                updateClearButtonState();
+                return;
+            }
+
+            // 生成存档卡片
+            for (let i = 0; i < saveIds.length; i++) {
+                const saveId = saveIds[i];
+                const saveData = savedGames[saveId];
+                const isSelected = selectedSlotId === saveId && selectedSlotType === "free";
+                
+                // 格式化存档时间
+                const formattedSaveTime = formatSaveDateTime(saveData.timestamp);
+                
+                // 获取安全的背景图片URL
+                const safeBackground = await getSafeBackgroundUrl(
+                    saveData.background, 
+                    FREE_SAVE_DEFAULT_BACKGROUND
+                );
+
+                // 修复：确保好感度值正确显示，默认为0
+                const favorValue = saveData.favor !== undefined ? saveData.favor : 0;
+
+                const card = document.createElement('div');
+                card.className = `save-slot card-hover rounded-xl overflow-hidden shadow-xl bg-dark/40 border border-white/10 fade-in flex flex-col ${isSelected ? 'selected-slot' : ''}`;
+                card.dataset.slotId = saveId;
+                card.dataset.slotType = "free";
+                card.style.animationDelay = `${(i % 8) * 50}ms`;
+                card.innerHTML = `
+                    <div class="relative flex-grow bg-fallback save-card-inner">
+                        <!-- 自由存档卡片背景使用存档时的游戏背景 -->
+                        <img src="${safeBackground}" alt="${saveData.name}的游戏背景" 
+                             class="w-full h-full aspect-16-9 object-cover"
+                             onError="this.src='${BACKGROUND_FALLBACK}'; this.classList.add('opacity-70')">
+                        <div class="absolute inset-0 save-overlay"></div>
+                        
+                        <div class="absolute top-3 left-3 bg-freeSave/80 text-dark text-xs py-1 px-2 rounded font-medium shadow-md">
+                            <i class="fa fa-pencil mr-1"></i> 手动存档
+                        </div>
+                        
+                        <!-- 存档信息四行显示 -->
+                        <div class="absolute bottom-0 left-0 right-0 p-4">
+                            <!-- 1. 玩家对于存档的命名 -->
+                            <h3 class="text-lg font-bold text-light text-shadow text-center save-info-line">${saveData.name}</h3>
+                            
+                            <!-- 2. 存档时间 -->
+                            <p class="text-xs text-gray-300 text-center mt-1 save-info-line">
+                                <i class="fa fa-clock-o mr-1"></i>存档时间: ${formattedSaveTime}
+                            </p>
+                            
+                            <!-- 3. 游戏时长 -->
+                            <p class="text-xs text-gray-300 text-center mt-0.5 save-info-line">
+                                <i class="fa fa-gamepad mr-1"></i>游戏时长: ${saveData.totalPlayTime}
+                            </p>
+                            
+                            <!-- 4. 累计好感度（已修复显示问题） -->
+                            <p class="text-xs text-gray-300 text-center mt-0.5 save-info-line">
+                                
+                            </p>
+                        </div>
+                        
+                        <div class="absolute inset-0 flex items-center justify-center gap-3 opacity-0 hover:opacity-100 transition-opacity">
+                            <button class="delete-btn bg-red-500/80 hover:bg-red-500 text-white p-3 rounded-full transition-all text-sm transform hover:scale-110">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                            <button class="load-btn bg-blue-500/90 hover:bg-blue-500 text-white px-6 py-3 rounded-full transition-all text-sm transform hover:scale-110">
+                                <i class="fa fa-play mr-1"></i> 加载存档
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+
+                // 绑定事件
+                const deleteBtn = card.querySelector('.delete-btn');
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteSave("free", saveId, saveData.name);
+                });
+
+                const loadBtn = card.querySelector('.load-btn');
+                loadBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    loadGame("free", saveId);
+                });
+
+                card.addEventListener('click', () => {
+                    selectSlot("free", saveId);
+                });
+            }
+
+            isGeneratingSaves = false;
+            updateClearButtonState();
+        }
+
+        /**
+         * 选中存档槽位
+         */
+        function selectSlot(slotType, slotId) {
+            selectedSlotType = slotType;
+            selectedSlotId = slotId;
+            if (slotType === "story") {
+                generateStorySaveSlots();
+            } else {
+                generateFreeSaveSlots();
+            }
+        }
+
+        /**
+         * 切换存档标签页
+         */
+        function switchTab(tabType) {
+            currentTab = tabType;
+            selectedSlotId = null;
+            selectedSlotType = null;
+
+            // 更新标签样式
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('tab-active'));
+            document.getElementById(`${tabType}-saves-tab`).classList.add('tab-active');
+
+            // 显示/隐藏对应存档容器
+            const storyContainer = document.getElementById('story-saves-container');
+            const freeContainer = document.getElementById('free-saves-container');
+            const freeControls = document.getElementById('free-save-controls');
+            const actionButtons = document.getElementById('action-buttons');
+
+            if (tabType === "story") {
+                storyContainer.classList.remove('hidden');
+                freeContainer.classList.add('hidden');
+                freeControls.classList.add('hidden');
+                actionButtons.classList.add('hidden');
+                generateStorySaveSlots();
+            } else {
+                storyContainer.classList.add('hidden');
+                freeContainer.classList.remove('hidden');
+                freeControls.classList.remove('hidden');
+                actionButtons.classList.remove('hidden');
+                generateFreeSaveSlots();
+            }
+
+            updateClearButtonState();
+        }
+
+        /**
+         * 更新清空按钮状态
+         */
+        function updateClearButtonState() {
+            const clearBtn = document.getElementById('clear-all-btn');
+            if (!clearBtn || currentTab !== "free") return;
+
+            const hasFreeSaves = Object.keys(loadFreeSaves()).length > 0;
+            clearBtn.disabled = !hasFreeSaves;
+            clearBtn.classList.toggle('opacity-50', !hasFreeSaves);
+            clearBtn.classList.toggle('cursor-not-allowed', !hasFreeSaves);
+        }
+
+
+        // 9. 页面初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                // 保存游戏页面路径
+                const urlParams = new URLSearchParams(window.location.search);
+                const referrer = urlParams.get('referrer');
+                if (referrer && (referrer.includes('/pages/') || referrer.includes('/game1/') || referrer.includes('w1.') || referrer.includes('game'))) {
+                    localStorage.setItem('lastGameUrl', referrer);
+                }
+
+                // 初始化游戏开始时间
+                initGameStartTime();
+                
+                // 确保背景图片已记录
+                ensureBackgroundIsRecorded();
+
+                // 绑定主页链接事件
+                const homeLink = document.getElementById('home-link');
+                if (homeLink) {
+                    homeLink.addEventListener('click', goToHomePage);
+                }
+
+                // 绑定标签切换事件
+                document.getElementById('story-saves-tab').addEventListener('click', () => switchTab("story"));
+                document.getElementById('free-saves-tab').addEventListener('click', () => switchTab("free"));
+
+                // 绑定自由存档操作按钮事件
+                document.getElementById('new-free-save-btn').addEventListener('click', createNewFreeSave);
+                document.getElementById('clear-all-btn').addEventListener('click', clearAllSaves);
+
+                // 初始渲染自由存档列表
+                generateFreeSaveSlots();
+
+            } catch (error) {
+                console.error("存档页面初始化失败:", error);
+                showNotification("页面加载错误，请刷新重试");
+            }
+        });
+
+        // 10. 全局暴露函数
+        window.autoSaveAtStoryPoint = function(storyId) {
+            const savePoint = presetStorySavePoints.find(p => p.id === storyId);
+            if (savePoint) {
+                // 自动存档时记录背景图片
+                const currentInfo = getCurrentStoryInfo();
+                localStorage.setItem('WCHbackgroundIMG', currentInfo.background);
+                
+                // 使用增强版好感度获取函数
+                const currentFavor = getCurrentFavorability();
+                
+                const saveData = {
+                    timestamp: new Date().toISOString(),
+                    clickCount: getCurrentStoryInfo().clickCount,
+                    favor: currentFavor
+                };
+                localStorage.setItem(`storySave-${storyId}`, JSON.stringify(saveData));
+            }
+        };
+        window.createFreeSaveFromStory = createNewFreeSave;
+        // 暴露好感度获取函数供调试
+        window.debugGetCurrentFavor = getCurrentFavorability;
+    </script>
+</body>
+</html>

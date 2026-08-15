@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>李昱两个人介绍网页</title>
+    <link rel="stylesheet" href="个人介绍.css">
+</head>
+
+<body>
+    <button id="backBtn">返回上一页</button>
+    <div id="main">
+        <!-- 左边部分 -->
+        <div id="left_part">
+            <!-- 左卡1 -->
+            <div id="left_card1">
+                <div id="left_card1_front">
+                    <h2>最喜欢的运动员</h2>
+                </div>
+                <div id="left_card1_back">
+                    <h2>樊振东</h2>
+                </div>
+            </div>
+            <!-- 左卡2 -->
+            <div id="left_card2">
+                <div id="left_card2_front">
+                    <h2>家乡</h2>
+                </div>
+                <div id="left_card2_back">
+                    <h2>广西</h2>
+                </div>
+            </div>
+            <!-- 左卡3 -->
+            <div id="left_card3">
+                <div id="left_card3_front">
+                    <h2>专业</h2>
+                </div>
+                <div id="left_card3_back">
+                    <h2>计算机科学与技术</h2>
+                </div>
+            </div>
+        </div>
+        <!-- 中间主体 -->
+        <div id="heart_part">
+            <div id="left_image">
+                <img src="李昱两照片.jpg" alt="">
+            </div>
+            <div id="right_txt">
+                <h1>李昱两</h1>
+                <hr><br>
+                <p>大家好，我叫李昱两，是一名对数学有些兴趣的计算机科学与技术专业学生。课余时间喜欢夜跑和引体向上，喜欢打乒乓球但很少打，不过常看乒乓球比赛。</p>
+                <p>我对编程有一定兴趣,学习过C语言。现在在努力学习前端开发。希望能在小学期的项目开发中磨砺自己的技能。</p>
+            </div>
+        </div>
+        <!-- 右边部分 -->
+        <div id="rgt_part">
+            <!-- 右卡1 -->
+            <div id="rgt_card1">
+                <div id="rgt_card1_front">
+                    <h2>学过的编程语言</h2>
+                </div>
+                <div id="rgt_card1_back">
+                    <h2>C</h2>
+                </div>
+            </div>
+            <!-- 右卡2 -->
+            <div id="rgt_card2">
+                <div id="rgt_card2_front">
+                    <h2>兴趣爱好</h2>
+                </div>
+                <div id="rgt_card2_back">
+                    <h2>夜跑、引体向上、乒乓球、听音乐</h2>
+                </div>
+            </div>
+            <!-- 右卡3 -->
+            <div id="rgt_card3">
+                <div id="rgt_card3_front">
+                    <h2></h2>
+                </div>
+                <div id="rgt_card3_back">
+                    <h2>这里什么也没有</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // 获取返回按钮元素
+        const backBtn = document.getElementById('backBtn');
+        
+        // 绑定点击事件，点击时返回上一页
+        backBtn.addEventListener('click', function() {
+            window.history.back();
+        });
+    </script>
+</body>
+</html>

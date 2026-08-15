@@ -1,0 +1,220 @@
+/* css的@规则，声明一个自定义字体族 */
+/* 描述符————font-family描述引入字体的名称（后续可以像系统字体一样使用），src描述字体文件路径 */
+@font-face {
+	font-family: 'icomoon';
+	/* 老IE浏览器不认识format()语法，写给老IE的 */
+	src: url('fonts/icomoon.eot?rretjt');
+	/* 这几句写给现代浏览器，format()明确告诉浏览器“这是什么格式”，使其可以按需选择 */
+	src: url('fonts/icomoon.eot?#iefixrretjt') format('embedded-opentype'),
+		url('fonts/icomoon.woff?rretjt') format('woff'),
+		url('fonts/icomoon.ttf?rretjt') format('truetype'),
+		url('fonts/icomoon.svg?rretjt#icomoon') format('svg');
+	font-weight: normal;
+	font-style: normal;
+}
+
+/*属性选择器 [class^="icon-"]：选中所有class以icon-开头的元素。 */
+/* [class*=" icon-"]：选中所有class中包含“ icon-”的元素（注意前面有空格，表示是多个class中的一个） */
+/* 这里其实是对应的html中的“返回首页”和“返回上一页”两个a元素 */
+[class^="icon-"],
+[class*=" icon-"] {
+	/* 这里就是用了刚引入的字体 */
+	font-family: 'icomoon';
+	speak:none;
+	font-style: normal;
+	font-weight: normal;
+	font-variant: normal;
+	text-transform: none;
+	line-height: 1;
+
+	/* Better Font Rendering ===========(Webkit和macOS Firefox两个厂商的前缀属性，本质上都是为了 让字体渲染得更平滑、更清晰） */
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+body,
+html {
+	font-size: 100%;
+	padding: 0;
+	margin: 0;
+}
+
+body {
+	background-color: #2f3238;
+	background: url("./成就系统素材/成就界面背景.jpg");
+	background-size: 100%;
+	height: 850px;
+}
+
+/* Reset */
+/* 后两个选择器都是伪元素选择器，原则上应该是两个冒号，但一个也能跑 */
+*,
+*:after,
+*:before {
+	/* 前两条是为了兼容浏览器 */
+	-webkit-box-sizing: border-box;
+	-moz-box-sizing: border-box;
+	box-sizing: border-box;
+}
+
+/* Clearfix hack by Nicolas Gallagher: http://nicolasgallagher.com/micro-clearfix-hack/ */
+/* 下面两句是现代清除浮动的方案，只要给父元素加 class="clearfix"，父盒子就不会因内部浮动而高度塌陷 */
+.clearfix:before,
+.clearfix:after {
+	content: " ";
+	display: table;
+}
+
+.clearfix:after {
+	/* 强制 ::after 伪盒下移，使其位于浮动盒之下 */
+	clear: both;
+}
+
+a {
+	color: rgba(255, 255, 255, 0.6);
+	outline: none;
+	text-decoration: none;
+	/* 当 color 或 text-decoration 发生变化（如 :hover、:focus）时，用 0.2 秒的平滑过渡动画，而不是瞬间跳变。 */
+	-webkit-transition: 0.2s;
+	transition: 0.2s;
+}
+
+a:hover,
+a:focus {
+	color: #74777b;
+	text-decoration: none;
+}
+
+/* Header：包括大标题及其下方的超链接”按钮” */
+/* em是相对长度单位，它的大小取决于当前元素的字体大小 */
+.htmleaf-header {
+	padding: 1em 190px 1em;
+	letter-spacing: -1px;
+	text-align: center;
+}
+
+.htmleaf-header h1 {
+	color: #D5D6E2;
+	font-weight: 600;
+	font-size: 3em;
+	line-height: 1;
+	margin-bottom: 0;
+	/* 字体栈（font-stack）写法：从左到右只要找到第一个用户电脑里存在的字体，就立刻使用该字体，后面的全部忽略。 */
+	font-family: "Microsoft YaHei", "宋体", "Segoe UI", "Lucida Grande", Helvetica, Arial, sans-serif, FreeSans, Arimo;
+}
+
+/* Top Navigation Style */
+/* htmleaf-links包含“返回首页”链接 */
+.htmleaf-links {
+	position: relative;
+	display: inline-block;
+	/* 规定段落中的文本不进行换行： */
+	white-space: nowrap;
+	font-size: 1.5em;
+	text-align: center;
+}
+
+/* “返回首页”a元素 */
+.htmleaf-icon {
+	display: inline-block;
+	margin: 0.5em;
+	padding: 0em 0;
+	width: 1.5em;
+	text-decoration: none;
+}
+
+.htmleaf-icon span {
+	/* 此元素不会被显示 */
+	display: none;
+}
+
+/* 下面这段感觉无用，因为后来又设了一个新的伪元素 */
+/* WebKit 内核浏览器（Safari、旧 Chrome）的私有属性，开启灰度级抗锯齿 */
+.htmleaf-icon:before {
+	margin: 0 5px;
+	text-transform: none;
+	font-weight: normal;
+	font-style: normal;
+	font-variant: normal;
+	font-family: 'icomoon';
+	line-height: 1;
+	speak: none;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* icomoon */
+.icon-htmleaf-home-outline:before {
+	/* 房子图标 */
+	content: "\e5000";
+	font-size: 1.5em;
+	position:relative;
+	right:0.4rem;
+}
+
+@media screen and (max-width: 1024px) {
+	.htmleaf-header {
+		padding: 2em 10% 2em;
+	}
+
+	.htmleaf-header h1 {
+		font-size: 1.4em;
+	}
+
+	.htmleaf-links {
+		font-size: 1.4em
+	}
+}
+
+@media screen and (max-width: 960px) {
+	.htmleaf-header {
+		padding: 2em 10% 2em;
+	}
+
+	.htmleaf-header h1 {
+		font-size: 1.2em;
+	}
+
+	.htmleaf-links {
+		font-size: 1.2em
+	}
+
+	.related h3 {
+		font-size: 1em;
+	}
+
+	.related a h3 {
+		font-size: 0.8em;
+	}
+}
+
+@media screen and (max-width: 766px) {
+	.htmleaf-header h1 {
+		font-size: 1.3em;
+	}
+
+	.htmleaf-links {
+		font-size: 1.3em
+	}
+}
+
+@media screen and (max-width: 640px) {
+	.htmleaf-header {
+		padding: 2em 10% 2em;
+	}
+
+	.htmleaf-header h1 {
+		font-size: 1em;
+	}
+
+	.htmleaf-links {
+		font-size: 1em
+	}
+
+	.related h3 {
+		font-size: 0.8em;
+	}
+
+	.related a h3 {
+		font-size: 0.6em;
+	}
+}

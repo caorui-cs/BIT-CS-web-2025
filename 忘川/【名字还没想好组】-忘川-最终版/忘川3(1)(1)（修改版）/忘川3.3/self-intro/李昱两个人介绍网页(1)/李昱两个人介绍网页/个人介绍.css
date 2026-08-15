@@ -1,0 +1,192 @@
+* {
+    padding: 0;
+    margin: 0;
+}
+#backBtn {
+    position: fixed; /* 固定在页面上，不随滚动移动 */
+    top: 90vh;
+    left: 130vh;
+    padding: 10px 20px;
+    background-color: #ff6b6b;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    transition: background-color 0.3s;
+    z-index: 100; /* 确保按钮在最上层显示 */
+}
+
+#backBtn:hover {
+    background-color: #ff4757;
+}
+#main {
+    display: flex;
+    min-height: 100vh;
+    /* 让main容器占满整个视口高度 */
+    margin: 0;
+    /* 去除默认外边距 */
+}
+
+#left_part {
+    flex: 1;
+    background-color: rgba(255, 192, 203, 0.73);
+    display: flex;
+    flex-direction: column;
+    perspective: 60rem;
+}
+
+#heart_part {
+    flex: 3;
+    background-color: rgb(255, 189, 66);
+    display: flex;
+    min-height: 100vh;
+    /* 让heart_part容器占满整个视口高度 */
+}
+
+#rgt_part {
+    flex: 1;
+    background-color: rgba(255, 192, 203, 0.73);
+    display: flex;
+    flex-direction: column;
+    perspective: 60rem;
+}
+
+#left_image {
+    flex: 1;
+    overflow: hidden;
+    padding: 2rem;
+}
+
+#left_image img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    /* 保持图片比例并覆盖容器，可能裁剪部分内容 */
+    border-radius: 1rem;
+}
+
+#right_txt {
+    flex: 1;
+    padding: 2rem 1rem 0 0.5rem
+}
+
+#right_txt hr {
+    border: none;
+    height: 3px;
+    background: linear-gradient(to right, blue, red);
+    border-radius: 3px;
+}
+
+#right_txt p {
+    font-family: 楷体;
+    font-weight: bolder;
+    font-size: 1.5rem;
+}
+/* 左边卡片 */
+#left_card1{
+    flex: 1;
+    margin: 1.5rem;
+    position: relative;
+    perspective: 60rem;
+}
+
+#left_card2 {
+    flex: 1;
+    margin: 1.5rem;
+    position: relative;
+    perspective: 60rem;
+}
+
+#left_card3 {
+    flex: 1;
+    margin: 1.5rem;
+    position: relative;
+    perspective: 60rem;
+}
+
+#left_card1_front,
+#left_card1_back,#left_card2_front,
+#left_card2_back,#left_card3_front,
+#left_card3_back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, rgb(255, 255, 0), #ff1717);
+    border-radius: 1rem;
+    backface-visibility: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 1s;
+}
+
+#left_card1_front,#left_card2_front,#left_card3_front{
+    transform: rotateY(0deg)
+}
+#left_card1_back,#left_card2_back,#left_card3_back{
+    transform: rotateY(180deg);
+}
+
+#left_card1:hover #left_card1_front,#left_card2:hover #left_card2_front,#left_card3:hover #left_card3_front{
+    transform: rotateY(180deg);
+}
+
+#left_card1:hover #left_card1_back,#left_card2:hover #left_card2_back,#left_card3:hover #left_card3_back{
+    transform: rotateY(360deg);
+}
+/* 右边卡片 */
+#rgt_card1 {
+    flex: 1;
+    margin: 1.5rem;
+    position: relative;
+    perspective: 60rem;
+}
+
+#rgt_card2 {
+    flex: 1;
+    margin: 1.5rem;
+    position: relative;
+    perspective: 60rem;
+}
+
+#rgt_card3 {
+    flex: 1;
+    margin: 1.5rem;
+    position: relative;
+    perspective: 60rem;
+}
+
+#rgt_card1_front,
+#rgt_card1_back,#rgt_card2_front,
+#rgt_card2_back,#rgt_card3_front,
+#rgt_card3_back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, rgb(255, 255, 0), #ff1717);
+    border-radius: 1rem;
+    backface-visibility: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 1s;
+    padding: 0 1rem; 
+    box-sizing: border-box;
+}
+
+#rgt_card1_front,#rgt_card2_front,#rgt_card3_front{
+    transform: rotateY(0deg)
+}
+#rgt_card1_back,#rgt_card2_back,#rgt_card3_back{
+    transform: rotateY(180deg);
+}
+
+#rgt_card1:hover #rgt_card1_front,#rgt_card2:hover #rgt_card2_front,#rgt_card3:hover #rgt_card3_front{
+    transform: rotateY(180deg);
+}
+
+#rgt_card1:hover #rgt_card1_back,#rgt_card2:hover #rgt_card2_back,#rgt_card3:hover #rgt_card3_back{
+    transform: rotateY(360deg);
+}

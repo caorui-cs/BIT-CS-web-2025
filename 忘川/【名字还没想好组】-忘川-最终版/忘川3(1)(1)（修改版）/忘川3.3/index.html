@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>忘川</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Microsoft YaHei", sans-serif;
+        height: 100vh;
+        overflow: hidden;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      #background {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url(./images/初始界面2.png) center/cover no-repeat;
+        z-index: -1;/* 
+        filter: brightness(0.7); */
+      }
+
+      .start-prompt {
+        position: absolute;
+        bottom: 20%;
+        font-size: 2.2rem;
+        color: white;
+        text-align: center;
+        opacity: 0.9;
+        letter-spacing: 2px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        animation: pulse 2s infinite;
+      }
+
+      .arrow {
+        font-size: 1.6rem;
+        opacity: 0.8;
+      }
+
+      /* 动画效果 */
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          opacity: 0.8;
+        }
+        50% {
+          transform: scale(1.05);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 0.8;
+        }
+      }
+
+      .fade-out {
+        animation: fadeOut 1s forwards;
+      }
+
+      @keyframes fadeOut {
+        to {
+          opacity: 0;
+          visibility: hidden;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="background"></div>
+
+    <div class="start-prompt" id="p">
+      <span class="arrow"
+        ><i class="fas fa-chevron-left"></i>&nbsp;<i
+          class="fas fa-chevron-left"
+        ></i
+      ></span>
+      点击任意位置开始游戏
+      <span class="arrow"
+        ><i class="fas fa-chevron-right"></i>&nbsp;<i
+          class="fas fa-chevron-right"
+        ></i
+      ></span>
+    </div>
+
+    <script>
+          document.addEventListener("DOMContentLoaded", () => {
+            // 添加点击事件监听
+            document.body.addEventListener("click", startGame);
+
+            // 添加键盘事件监听
+            document.addEventListener("keydown", startGame);
+
+            function startGame() {
+              // 移除事件监听，防止多次触发
+              document.body.removeEventListener("click", startGame);
+              document.removeEventListener("keydown", startGame);
+        window.location.href = "login/login.html";
+
+
+
+
+
+
+
+                //musicplay()had been deleted
+            }
+          });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+.light-theme {
+  --background-primary: #f8f6f2; /* 浅米色，呼应画面柔和基底 */
+  --background-secondary: #eeeeee; /* 比primary稍深，做区块区分 */
+  --action-primary: #dcdada; /* 交互区域底色，柔和过渡 */
+  --action-secondary: #cbc9c5; /* hover状态，加深层次 */
+  --foreground-primary: #333333; /* 主文字色，深灰保证清晰 */
+  --foreground-secondary: #666666; /* 次要文字色，中灰区分层级 */
+  --accent: #bfa380; /* 强调色，呼应画面暖黄调，突出复古感 */
+  --background-blog: #eae8e4;
+}
+.dark-theme {
+  --background-primary: #3b3a38; /* 深灰，同色系加深 */
+  --background-secondary: #555; /* 比primary稍浅，区块分层 */
+  --action-primary: #5b5a58; /* 交互区域底色，适配深色 */
+  --action-secondary: #6b6a68; /* hover状态，提亮区分 */
+  --foreground-primary: #f2f0ed; /* 主文字色，浅米色呼应浅色模式 */
+  --foreground-secondary: #dcdad7; /* 次要文字色，中浅灰保证可读 */
+  --accent: #dcae82; /* 强调色，比浅色更亮，保持识别度 */
+  --background-blog: #4b4a48;
+}
+
+footer {
+  width: 100%;
+  flex-wrap: wrap;
+}
+.blog {
+  max-width: 950px;
+  background-color: var(--background-blog);
+  padding-inline: 10%;
+  padding-top: 10%;
+  
+}
+.tem,
+.tem .iconfont {
+  font-size: x-large;
+}
+.tem:hover {
+  opacity: 0.9; 
+  
+  transform: scale(1.03);
+}
+
+.img-link-btn:active img {
+  opacity: 0.8; /* 按压时透明度再降，强化“按下”的视觉反馈 */
+  
+  transform: scale(0.97); /* 图片缩小到97%，核心按压感来源 */
+}
+
+.text-color {
+  color: var(--foreground-primary);
+}

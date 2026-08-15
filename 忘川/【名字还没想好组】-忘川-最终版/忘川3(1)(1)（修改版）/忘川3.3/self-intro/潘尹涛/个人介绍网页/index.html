@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>潘尹涛个人介绍</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- 视频背景 -->
+    <video id="intro-video" autoplay playsinline>
+        <source src="漫天星空.mp4" type="video/mp4">
+        你的浏览器不支持 HTML5 视频。
+    </video>
+
+    <!-- 开场文字 -->
+    <div id="top-text">欢迎来到潘尹涛的空间</div>
+    <div id="center-text">点击屏幕继续</div>
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="漫天星空.mp4" type="video/mp4">
+        你的浏览器不支持 HTML5 视频。
+    </video>
+    <!-- 遮罩层 -->
+    <div id="video-overlay"></div>
+    <!-- 个人介绍容器 -->
+    <section class="intro-container" style="display:none">
+        <div class="intro-card">
+            <img src="潘尹涛.jpg" alt="我的头像" class="avatar">
+            <p><small>(鼠标悬浮头像就是大头照哦)</small></p>
+            <h1>你好，我是潘尹涛</h1>
+            <p class="subtitle">专业：计算机科学与技术</p>
+            <p class="description">
+                简介：来自七彩云南，喜欢艺术、运动和电影，热爱生活，目前正在努力提升自己的计算机水平。
+                平时也读一些科幻和哲学类的书籍，比如三体，菜根谭，道德经。我在本次项目中主要负责代码。
+                大家可以多多交流，相互学习，以下是我的联系方式。
+            </p>
+            <p class="description">
+                微信：Logic_Solemn
+            </p>
+        </div><a href="../../intro.html">
+          <button class="rainbow-arc-btn" >
+            返回
+        </button></a>
+    </section>
+
+    
+      
+    
+
+
+    <!-- 星光背景容器（初始隐藏） -->
+    <div id="stars-bg" style="display:none;"></div>
+
+    <script src="script.js"></script>
+</body>
+
+
+</html>

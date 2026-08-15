@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>忘川</title>
+    <link rel="stylesheet" href="./menu.css">
+    <link rel="" href="./menu.css">
+
+
+</head>
+
+<body>
+
+    <!-- 左侧导航菜单 -->
+    <nav class="side-nav">
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="../pages/page1/w1.0.html" id="new_game">
+                    <i class="fas"></i>
+                    <span>新的游戏</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="../archive/load.html">
+                    <i class="fas"></i>
+                    <span class="op" id="op_save" onClick="createFreeSaveFromStory()">读取存档</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="../achievement/achievement(wngch).html">
+                    <i class="fas"></i>
+                    <span>成就</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="../self-intro/intro.html">
+                    <i class="fas"></i>
+                    <span>关于我们</span>
+                </a>
+            </li>
+
+
+            <li class="nav-item">
+                <a href="../login/login.html">
+                    <i class="fas"></i>
+                    <span>退出登录</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <script src="./menu.js"></script>
+    <!-- 音乐控制逻辑 -->
+    <script src="../Music/musicControl2.js"></script>
+
+
+    <script>
+        document.getElementById("new_game").onclick = () => {
+            localStorage.setItem('favor', 0);
+            favor = 0;
+            redirectToNewPage('../pages/page1/w1.0.html');
+        };
+    </script>
+    <script src="../patch.js"></script>
+
+</body>
+
+</html>

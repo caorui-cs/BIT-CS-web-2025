@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>曹睿个人介绍网站</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --secondary-light: #f472b6;
+            --accent: #8b5cf6;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --background: #faf7f4;
+            --paper-bg: #ffffff;
+            --card-bg: #f8f9fa;
+            --glass: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --shadow: rgba(0, 0, 0, 0.08);
+            --shadow-hover: rgba(0, 0, 0, 0.15);
+            --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+            --glow: 0 0 20px rgba(99, 102, 241, 0.3);
+            --glow-strong: 0 0 30px rgba(99, 102, 241, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "微软雅黑", "SimHei", "黑体", sans-serif;
+            color: var(--text);
+            background: var(--background);
+            line-height: 1.8;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(at 81% 39%, rgba(135, 103, 235, 0.15) 0, transparent 50%),
+                radial-gradient(at 11% 82%, rgba(236, 72, 153, 0.1) 0, transparent 50%),
+                radial-gradient(at 88% 70%, rgba(99, 102, 241, 0.1) 0, transparent 50%);
+            font-size: 15px;
+            padding: 0;
+            margin: 0;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 15% 50%, rgba(135, 103, 235, 0.15) 0, transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.1) 0, transparent 25%),
+                radial-gradient(circle at 50% 80%, rgba(99, 102, 241, 0.1) 0, transparent 25%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        h1, h2, h3, h4, .logo, .section-title h2, .card h3, .project-analysis h3, .project-text h4 {
+            font-family: "仿宋", "FangSong", serif !important;
+            font-weight: bold !important;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            letter-spacing: 0.5px;
+        }
+
+        .container {
+            max-width: 100%;
+            padding: 0 20px;
+        }
+
+        .paper-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--paper-bg);
+            box-shadow: 0 10px 30px var(--shadow), var(--glow);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 60px;
+            padding: 50px 30px;
+            position: relative;
+            z-index: 2;
+        }
+
+        header {
+            padding: 20px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        header.scrolled {
+            padding: 15px 0;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.07);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            position: relative;
+            text-shadow: var(--glow);
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            font-family: "Microsoft YaHei", "微软雅黑", "SimHei", "黑体", sans-serif;
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 8px 0;
+            font-size: 16px;
+        }
+
+        nav a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient);
+            opacity: 0;
+            border-radius: 4px;
+            z-index: -1;
+            transition: opacity 0.3s ease;
+        }
+
+        nav a:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background: var(--gradient);
+            transition: width 0.4s ease;
+        }
+
+        nav a:hover:after, nav a.active:after {
+            width: 100%;
+        }
+
+        nav a:hover::before, nav a.active::before {
+            opacity: 0.1;
+        }
+
+        .hero {
+            padding: 180px 0 120px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.6;
+        }
+
+        .hero-bg:before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary-light), transparent);
+            top: -300px;
+            right: -300px;
+            opacity: 0.3;
+            filter: blur(60px);
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .hero-bg:after {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--secondary), transparent);
+            bottom: -250px;
+            left: -250px;
+            opacity: 0.2;
+            filter: blur(50px);
+            animation: float 8s ease-in-out infinite;
+            animation-delay: -4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(20px, 20px) rotate(5deg); }
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1s ease forwards;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1s ease 0.2s forwards;
+        }
+
+        .hero-cta {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1s ease 0.4s forwards;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 16px 36px;
+            background: var(--gradient);
+            color: white;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.25);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-family: "Microsoft YaHei", "微软雅黑", "SimHei", "黑体", sans-serif;
+            z-index: 1;
+        }
+
+        .btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn:hover:before {
+            opacity: 1;
+        }
+
+        .btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn i {
+            margin-left: 10px;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .btn:hover i {
+            transform: translateX(5px);
+        }
+
+        section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            display: inline-block;
+            position: relative;
+        }
+
+        .section-title h2:after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 3px;
+            background: var(--gradient);
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 3px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px var(--shadow), var(--glow);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            font-size: 1.05rem;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient);
+            opacity: 0;
+            z-index: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 10px 25px var(--shadow-hover), var(--glow-strong);
+            transform: translateY(-5px);
+        }
+
+        .card:hover::before {
+            opacity: 0.03;
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h3 i {
+            color: var(--secondary);
+            font-size: 1.8rem;
+        }
+
+        .card p {
+            margin-bottom: 1.2rem;
+            line-height: 1.8;
+        }
+
+        .profile-content {
+            display: flex;
+            gap: 50px;
+            align-items: flex-start;
+        }
+
+        .profile-text {
+            flex: 2;
+        }
+
+        .profile-image {
+            flex: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .profile-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient);
+            opacity: 0;
+            mix-blend-mode: overlay;
+            transition: opacity 0.4s ease;
+            border-radius: 12px;
+        }
+
+        .profile-image:hover {
+            transform: translateY(-5px) rotate(2deg);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12), var(--glow);
+        }
+
+        .profile-image:hover::after {
+            opacity: 0.3;
+        }
+
+        .profile-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.7s ease;
+        }
+
+        .profile-image:hover img {
+            transform: scale(1.08);
+        }
+
+        .hobbies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .hobby {
+            background: var(--gradient);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.2);
+            transition: all 0.3s ease;
+            font-family: "Microsoft YaHei", "微软雅黑", "SimHei", "黑体", sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hobby::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.7s ease;
+        }
+
+        .hobby:hover::before {
+            left: 100%;
+        }
+
+        .hobby:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .project-analysis {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px var(--shadow), var(--glow);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            font-size: 1.05rem;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-analysis::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient);
+            opacity: 0;
+            z-index: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .project-analysis:hover {
+            box-shadow: 0 10px 25px var(--shadow-hover), var(--glow-strong);
+            transform: translateY(-5px);
+        }
+
+        .project-analysis:hover::before {
+            opacity: 0.03;
+        }
+
+        .project-analysis h3 {
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            color: var(--primary);
+            position: relative;
+            display: inline-block;
+        }
+
+        .project-analysis h3:after {
+            content: '';
+            position: absolute;
+            width: 50%;
+            height: 3px;
+            background: var(--gradient);
+            bottom: -10px;
+            left: 0;
+            border-radius: 3px;
+        }
+
+        .project-content {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .project-text {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .project-text h4 {
+            font-size: 1.3rem;
+            margin: 1.5rem 0 0.8rem;
+        }
+
+        footer {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 80px 0 40px;
+            margin-top: 60px;
+            position: relative;
+        }
+
+        footer:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.5), transparent);
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .social-links a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border-radius: 50%;
+        }
+
+        .social-links a:hover::before {
+            opacity: 0.2;
+        }
+
+        .social-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .copyright {
+            margin-top: 30px;
+            font-size: 0.95rem;
+            opacity: 0.8;
+            font-family: "Microsoft YaHei", "微软雅黑", "SimHei", "黑体", sans-serif;
+        }
+
+        footer p {
+            font-family: "Microsoft YaHei", "微软雅黑", "SimHei", "黑体", sans-serif;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--background);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* 文本选择颜色 */
+        ::selection {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        ::-moz-selection {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        /* 装饰元素 */
+        .decoration {
+            position: absolute;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @media (min-width: 992px) {
+            .project-content {
+                flex-direction: row;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .profile-content {
+                flex-direction: column-reverse;
+            }
+            
+            .profile-image {
+                max-width: 450px;
+                margin: 0 auto 30px;
+            }
+            
+            .hero h1 {
+                font-size: 3.2rem;
+            }
+            
+            .paper-container {
+                max-width: 95%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 0;
+            }
+            
+            nav ul {
+                gap: 20px;
+            }
+            
+            .hero {
+                padding: 150px 0 80px;
+            }
+            
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            
+            .section-title h2 {
+                font-size: 2.2rem;
+            }
+            
+            .card, .project-analysis {
+                padding: 25px 20px;
+                max-width: 100%;
+            }
+        }
+
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: space-around;
+            width: 30px;
+            height: 25px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            z-index: 1001;
+        }
+
+        .menu-toggle span {
+            width: 100%;
+            height: 2px;
+            background: var(--primary);
+            transition: all 0.3s ease;
+            transform-origin: center;
+        }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: translateY(8px) rotate(45deg);
+        }
+
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-toggle.active span:nth-child(3) {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        @media (max-width: 600px) {
+            .menu-toggle {
+                display: flex;
+            }
+            
+            nav ul {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100vh;
+                flex-direction: column;
+                background: var(--glass);
+                backdrop-filter: blur(15px);
+                padding: 100px 20px 20px;
+                gap: 25px;
+                transform: translateX(-100%);
+                opacity: 0;
+                pointer-events: none;
+                transition: all 0.4s ease;
+            }
+            
+            nav ul.active {
+                transform: translateX(0);
+                opacity: 1;
+                pointer-events: all;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .section-title h2 {
+                font-size: 2rem;
+            }
+            
+            .paper-container {
+                max-width: 100%;
+                border-radius: 0;
+                box-shadow: none;
+                padding: 20px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header id="header">
+        <div class="header-content"><a href="../intro.html">
+            <div class="logo">首页</div></a>
+            <button class="menu-toggle" id="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <nav>
+                <ul id="nav-menu">
+                    <li><a href="#home" class="active">首页</a></li>
+                    <li><a href="#about">关于我</a></li>
+                    <li><a href="#hometown">我的家乡</a></li>
+                    <li><a href="#hobbies">兴趣爱好</a></li>
+                    <li><a href="#project">项目作品</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-bg"></div>
+        <div class="container hero-content">
+            <h1>曹睿的个人网站</h1>
+            <p>北京理工大学 · 特立书院 · 计算机科学与技术专业</p>
+            <div class="hero-cta">
+                <a href="#about" class="btn"><span>探索更多</span> <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <div class="paper-container">
+        <section id="about">
+            <div class="container">
+                <div class="section-title fade-in">
+                    <h2>关于我</h2>
+                </div>
+                <div class="card fade-in">
+                    <div class="card-content">
+                        <div class="profile-content">
+                            <div class="profile-text">
+                                <h3><i class="fas fa-graduation-cap"></i> 教育背景</h3>
+                                <p>大家好！我是曹睿，就读于北京理工大学特立书院，专业是计算机科学与技术。在大二小学期期间，我担任名字还没想好组的组长，和组员们一起开发了这一款交互式小说游戏《忘川》。</p>
+                                <p>我对编程和计算机科学有一定兴趣，未来也希望从事计算机相关工作。在学习中，我注重理论与实践的结合，不断提升自己的编程能力。</p>
+                            </div>
+                            <div class="profile-image">
+                                <img src="照片.jpg" alt="曹睿的照片">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="hometown">
+            <div class="container">
+                <div class="section-title fade-in">
+                    <h2>我的家乡</h2>
+                </div>
+                <div class="card fade-in">
+                    <div class="card-content">
+                        <h3><i class="fas fa-map-marker-alt"></i> 安徽省怀宁县</h3>
+                        <p>我来自安徽省怀宁县——一个或许并不广为人知，却人杰地灵的地方。在这个小县城上，走出了中国共产党主要创始人陈独秀、"两弹元勋"邓稼先等深刻影响中国近现代历史的杰出人物。</p>
+                        <p>我小学就毕业于当地的独秀小学，这个名字也是为了纪念陈独秀先生。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="hobbies">
+            <div class="container">
+                <div class="section-title fade-in">
+                    <h2>兴趣爱好</h2>
+                </div>
+                <div class="card fade-in">
+                    <div class="card-content">
+                        <h3><i class="fas fa-heart"></i> 我的爱好</h3>
+                        <p>我平时比较宅，没事喜欢看看番、玩玩游戏作为娱乐。游戏会玩原神、明日方舟、王者荣耀。</p>
+                        <p>除此之外，我对文学、历史比较感兴趣。最喜欢的书是刘震云的《一句顶一万句》。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="project">
+            <div class="container">
+                <div class="section-title fade-in">
+                    <h2>项目作品</h2>
+                </div>
+                <div class="project-analysis fade-in">
+                    <div class="card-content">
+                        <h3>交互式小说游戏《忘川》</h3>
+                        <div class="project-content">
+                            <div class="project-text">
+                                <h4><i class="fas fa-lightbulb"></i> 项目介绍</h4>
+                                <p>《忘川》是一款基于HTML、CSS、JavaScript等前端技术的交互小说游戏。玩家将扮演一位不知去往何方的旅客，在一列空旷的火车上，与一位神秘的女孩相遇，最终揭开故事背后的真相。</p>
+                                
+                                <h4><i class="fas fa-magic"></i> 游戏特点</h4>
+                                <p>游戏的核心在于通过对话选择推动剧情发展，并最终导向不同的结局和情感体验。我们旨在通过隽永的文字、灵动的音乐和精致的美工效果，为玩家打造一段充满悬疑、伤感与诗意的超现实主义旅程。</p>
+                                
+                                <h4><i class="fas fa-code"></i> 剧情梗概</h4>
+                                <p>从陌生的车厢中醒来，你忘却了旅途的起点与终点。窗外景色流转，车内人迹渐稀，她与你共享着这趟漫长的孤寂。偶然的搭话，开启了彼此心扉的缝隙。你们从陌路之人，变为共同编织故事的旅伴，在这个青梅竹马的伤感故事里，映照出各自深藏的迷茫与渴望。列车经过名为忘川的河流，停靠在一个叫乌乡的小镇。在生与死、记忆与遗忘的边界，你与她短暂的相遇即将迎来终点。你的选择，将决定这段旅程是走向告别，还是另一段开始......</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="social-links">
+                <a href="#"><i class="fab fa-github"></i></a>
+                <a href="#"><i class="fab fa-weibo"></i></a>
+                <a href="#"><i class="fab fa-qq"></i></a>
+                <a href="#"><i class="fas fa-envelope"></i></a>
+            </div>
+            <p>感谢您访问我的个人网站，如果您想与我交流或合作，请通过以上方式联系我。</p>
+            <div class="copyright">
+                <p>© 2025 曹睿的个人网站. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const header = document.getElementById('header');
+            const menuToggle = document.getElementById('menu-toggle');
+            const navMenu = document.getElementById('nav-menu');
+            const fadeElems = document.querySelectorAll('.fade-in');
+            const navLinks = document.querySelectorAll('nav a');
+            
+            // 添加装饰元素
+            function addDecorations() {
+                const hero = document.querySelector('.hero');
+                if (hero) {
+                    for (let i = 0; i < 5; i++) {
+                        const decoration = document.createElement('div');
+                        decoration.className = 'decoration';
+                        decoration.style.width = Math.random() * 20 + 10 + 'px';
+                        decoration.style.height = Math.random() * 20 + 10 + 'px';
+                        decoration.style.left = Math.random() * 100 + '%';
+                        decoration.style.top = Math.random() * 100 + '%';
+                        decoration.style.background = i % 2 === 0 ? 'var(--primary-light)' : 'var(--secondary-light)';
+                        decoration.style.opacity = '0.3';
+                        decoration.style.borderRadius = '50%';
+                        decoration.style.filter = 'blur(4px)';
+                        hero.appendChild(decoration);
+                    }
+                }
+            }
+            
+            addDecorations();
+            
+            // 增强卡片悬停效果
+            const cards = document.querySelectorAll('.card, .project-analysis');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', function(e) {
+                    const rect = this.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    this.style.setProperty('--mouse-x', `${x}px`);
+                    this.style.setProperty('--mouse-y', `${y}px`);
+                });
+            });
+            
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 50) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+                
+                fadeElems.forEach(elem => {
+                    const elemTop = elem.getBoundingClientRect().top;
+                    const windowHeight = window.innerHeight;
+                    
+                    if (elemTop < windowHeight - 100) {
+                        elem.classList.add('visible');
+                    }
+                });
+                
+                let currentSection = '';
+                const sections = document.querySelectorAll('section');
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (pageYOffset >= (sectionTop - 200)) {
+                        currentSection = section.getAttribute('id');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').substring(1) === currentSection) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+            
+            menuToggle.addEventListener('click', function() {
+                navMenu.classList.toggle('active');
+                menuToggle.classList.toggle('active');
+                
+                if (navMenu.classList.contains('active')) {
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    document.body.style.overflow = 'auto';
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    navMenu.classList.remove('active');
+                    menuToggle.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetSection = document.querySelector(targetId);
+                    const headerHeight = header.offsetHeight;
+                    
+                    window.scrollTo({
+                        top: targetSection.offsetTop - headerHeight,
+                        behavior: 'smooth'
+                    });
+                    
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            fadeElems.forEach(elem => {
+                const elemTop = elem.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (elemTop < windowHeight - 100) {
+                    elem.classList.add('visible');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

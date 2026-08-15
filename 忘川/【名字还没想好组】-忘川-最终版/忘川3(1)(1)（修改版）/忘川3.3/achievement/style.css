@@ -1,0 +1,233 @@
+* {
+  margin: 0;
+  padding: 0;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+h1 {
+  font-size: 2.5rem;
+  font-family: 'Montserrat';
+  font-weight: normal;
+  /* 这里不知道为什么又设置一个颜色，html中的h1（Achievemment)已经设置了内联样式 */
+  color: #444;
+  text-align: center;
+  margin: 2rem 0;
+  letter-spacing: 5px;
+}
+/* body内的第一个div（包含所有其他元素） */
+.wrapper {
+  width: 90%;
+  margin: 0 auto;
+  max-width: 80rem;
+}
+
+/* 装下所有成就卡片的那个div */
+.cols {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+}
+
+/* 每张成就卡片的最外层div */
+.col {
+  width: calc(25% - 2rem);
+  margin: 1rem;
+  cursor: pointer;
+  filter: brightness(0);
+  filter: grayscale(1);
+}
+
+.container {
+  /* 告诉浏览器这个元素的子元素也是在3D空间中渲染的，而不是在2D平面上，配合3D旋转 */
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  /* 设置观察者与z=0平面的距离，影响3D效果的“透视感” */
+  -webkit-perspective: 1000px;
+  perspective: 1000px;
+}
+
+/* 每个卡片的背面div内的p元素都是该类 */
+.backstyle {
+  color: black;
+  font-weight: 900;
+}
+
+/* 正面div和背面div */
+.front,
+.back {
+  background-size: cover;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.25);
+  border-radius: 10px;
+  background-position: center;
+  
+  /* transition是“平滑过渡”属性，本例中，当transform属性变化时，用0.7s平滑过渡（transform是“几何变换属性”） */
+  /* cubic-bezier(...)是“速度曲线”，用贝塞尔曲线描述动画先快后慢还是先慢后快 */
+  -webkit-transition: -webkit-transform .7s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transition: -webkit-transform .7s cubic-bezier(0.4, 0.2, 0.2, 1);
+  -o-transition: transform .7s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transition: transform .7s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transition: transform .7s cubic-bezier(0.4, 0.2, 0.2, 1), -webkit-transform .7s cubic-bezier(0.4, 0.2, 0.2, 1);
+  /* 隐藏旋转 div 元素的背面 */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  text-align: center;
+  min-height: 280px;
+  height: auto;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 1.5rem;
+}
+
+.back {
+  /* 第一句是“兜底纯色”，若浏览器不认识渐变的替代方案 */
+  background: #cedce7;
+  background: -webkit-linear-gradient(45deg, #cedce7 0%, #596a72 100%);
+  background: -o-linear-gradient(45deg, #cedce7 0%, #596a72 100%);
+  background: linear-gradient(45deg, #cedce7 0%, #596a72 100%);
+}
+
+/* 伪元素选择器加阴影 */
+.front:after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  content: '';
+  display: block;
+  background-color: #000;
+  opacity: .6;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 10px;
+}
+
+/* 如果.front和.back发生变换（transform），就用动画平滑过渡 */
+.container:hover .front,
+.container:hover .back {
+  -webkit-transition: -webkit-transform .7s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transition: -webkit-transform .7s cubic-bezier(0.4, 0.2, 0.2, 1);
+  -o-transition: transform .7s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transition: transform .7s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transition: transform .7s cubic-bezier(0.4, 0.2, 0.2, 1), -webkit-transform .7s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+
+/* 正面的伪元素背景、背面都设为position: absolute，并且位置设置相同，这样正面背面达到“重合”效果 */
+.back {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+/* div.inner是最内层包裹成就文字的 */
+.inner {
+  position: absolute;
+  /* top:50%使.inner的上边缘与父元素高度一半处平齐 */
+  top: 50%;
+  left: 0;
+  width: 100%;
+  /* 先把元素向上移“自身高度”的一半，实现垂直居中；再沿 Z 轴向前推 60 px，让内容浮在卡片表面 60 px 处（制造 3D 景深）；整体缩小到 94%，防止贴边，看起来更精致 */
+  -webkit-transform: translateY(-50%) translateZ(60px) scale(0.94);
+  transform: translateY(-50%) translateZ(60px) scale(0.94);
+  
+  padding: 2rem;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  /* 某些浏览器 3D 变换渲染 bug 的 hack */
+  outline: 1px solid transparent;
+  /* 继承父级透视距离，保持同一 3D 视角 */
+  -webkit-perspective: inherit;
+  perspective: inherit;
+  /* 确保内容层盖在背景之上 */
+  z-index: 2;
+}
+
+/* 卡片div.back绕Y轴旋转180°,而前面已设置过backface-visibility: hidden，所以div.back看不见了*/
+.container .back {
+  -webkit-transform: rotateY(180deg);
+  transform: rotateY(180deg);
+  /* 保留 3D 空间——声明“我的子元素不会在 2D 平面被压扁”，仍然保持 3D 深度。 */
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+}
+
+/* div.front不旋转，所以看到正面 */
+.container .front {
+  -webkit-transform: rotateY(0deg);
+  transform: rotateY(0deg);
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+}
+
+/* 如果hover,div.back再翻回正面 */
+.container:hover .back {
+  -webkit-transform: rotateY(0deg);
+  transform: rotateY(0deg);
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+}
+
+/* 如果hover,div.front翻转180°（因为div.back是180°——>0°角度减小，为了使旋转方向一致，所以div。front是0°——>-180° */
+.container:hover .front {
+  -webkit-transform: rotateY(-180deg);
+  transform: rotateY(-180deg);
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+}
+
+/* p里写的是Locked */
+.front .inner p {
+  font-size: 2rem;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.front .inner p:after {
+  content: '';
+  width: 4rem;
+  height: 2px;
+  /* 绝对定位相对于p标签，因为p已定位 */
+  position: absolute;
+  background: #C6D4DF;
+  display: block;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  bottom: -.75rem;
+}
+
+/* span里写的是成就文字 */
+.front .inner span {
+  color: rgba(255, 255, 255, 0.7);
+  font-family: 'Montserrat';
+  font-weight: 300;
+}
+
+/* @media —— “如果满足下面的媒体条件，就执行花括号里的 CSS” */
+/* screen——>仅对 屏幕设备 生效；max-width: 64rem——>屏幕宽度不大于64rem */
+@media screen and (max-width: 64rem) {
+  .col {
+    width: calc(33.333333% - 2rem);
+  }
+}
+
+@media screen and (max-width: 48rem) {
+  .col {
+    width: calc(50% - 2rem);
+  }
+}
+
+@media screen and (max-width: 32rem) {
+  .col {
+    width: 100%;
+    margin: 0 0 2rem 0;
+  }
+}

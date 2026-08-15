@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>忘川</title>
+    <!-- 引用pages目录下的page.css -->
+    <link rel="stylesheet" href="../page.css" />
+    <style>
+        .background-slider {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            opacity: 1;
+        }
+
+        .background-image {
+            /* 从page1 → pages → 忘川 → images（上两级） */
+            background-image: url("../../images/车厢.jpg");
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: black;
+        }
+
+        #selection_box {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-slider">
+        <div class="background-image" id="1"></div>
+        <div class="background-image" id="2"></div>
+    </div>
+
+    <div id="move" onclick="{ next_move(); }"></div>
+    <div id="dialog" onclick="{ next_move(); }"></div>
+    <div id="text-box" onclick="{ next_move(); }">
+        <p id="name"></p>
+        <p id="texts"></p>
+    </div>
+    <!-- 修正人物头像路径：从page1上两级到bigpos目录 -->
+    <div class="right"><img id="right" src="../../bigpos/none.png" /></div>
+    <div id="selection_box">
+        <p>
+            <input type="button" value="下车透气" class="selection" id="option1" onclick="{ goto('w1.2.html'); }" />
+        </p>
+    </div>
+    <div id="menu">
+        <button class="op" id="op_return" onClick="Return()">
+            <strong>首页</strong></button>
+        <!-- 修正读档路径：指向archive目录 -->
+        <button class="op" id="op_load" onClick="redirectToNewPage('../../archive/load.html')">
+            <strong>读档</strong></button>
+        <!-- 修正存档路径：指向archive目录 -->
+        <button class="op" id="op_save" onClick="redirectToNewPage('../../archive/load.html')">
+            <strong>存档</strong></button>
+        <button class="op" id="op_auto" onClick="startAutoClick();">
+            <strong>自动</strong></button>
+
+    </div>
+
+    <script>
+        window.localStorage.WCHgamename = op.gamename;
+
+        // 强制设置初始背景
+        window.localStorage.WCHbackgroundIMG = op.background[0];
+
+        window.onload = function () {
+            click = parseInt(window.localStorage.nowclick) || 0;
+
+            // 确保两个背景层初始状态正确
+            document.getElementById("1").style.backgroundImage = `url('${op.background[0]}')`;
+            document.getElementById("2").style.backgroundImage = `url('${op.background[0]}')`;
+
+            // 根据num值设置正确的透明度
+            document.getElementById("1").style.opacity = (num === 0) ? 1 : 0;
+            document.getElementById("2").style.opacity = (num === 1) ? 1 : 0;
+
+            // 初始化num值
+            num = 0;
+        };
+    </script>
+    <!-- 移除多余的闭合script标签 -->
+    <script src="../jquery-3.6.0.min.js"></script>
+    <script src="../page-transitions.js"></script>
+
+    <!-- 同一目录下的w1.2.js直接引用 -->
+    <script src="w1.2.js"></script>
+    <script src="../control.js"></script>
+
+    <!-- 上两级目录的patch.js -->
+    <script src="../../patch.js"></script>
+        <!-- 音乐控制逻辑 -->
+    <script src="../../Music/musicControl.js"></script>
+    <script src="../../Music/randomPlay.js"></script>
+</body>
+
+</html>
